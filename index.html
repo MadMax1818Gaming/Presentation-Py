@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Présentation Python : Le module Turtle</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --code-bg: #0b1120;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--card);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    header h1 { font-size: 1.25rem; color: var(--accent); }
+    .slide-counter { font-weight: bold; color: var(--muted); }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .slide {
+      display: none;
+      background: var(--card);
+      width: 100%;
+      max-width: 1000px;
+      min-height: 540px;
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      border: 1px solid #334155;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .slide.active { display: flex; flex-direction: column; justify-content: space-between; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 { font-size: 2rem; color: var(--accent); margin-bottom: 1.2rem; }
+    h3 { font-size: 1.3rem; color: #e2e8f0; margin-bottom: 0.75rem; }
+    p, li { font-size: 1.15rem; line-height: 1.7; color: #cbd5e1; margin-bottom: 0.75rem; }
+    ul { margin-left: 1.5rem; }
+
+    code {
+      background: var(--code-bg);
+      color: #f472b6;
+      padding: 0.2rem 0.45rem;
+      border-radius: 6px;
+      font-family: 'Consolas', monospace;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card-box {
+      background: var(--code-bg);
+      padding: 1.25rem;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+
+    textarea {
+      width: 100%;
+      height: 270px;
+      background: var(--code-bg);
+      color: #34d399;
+      font-family: 'Consolas', monospace;
+      font-size: 0.95rem;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    canvas {
+      background: #000000;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      width: 100%;
+      height: 270px;
+      display: block;
+    }
+
+    .preset-btns {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover { background: var(--accent-hover); color: white; }
+    button.secondary { background: #334155; color: var(--text); }
+    button.secondary:hover { background: #475569; }
+    button.run-btn { background: #22c55e; color: #052e16; width: 100%; margin-top: 0.75rem; font-size: 1.1rem; }
+    button.run-btn:hover { background: #16a34a; color: white; }
+
+    footer {
+      background: var(--card);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #334155;
+    }
+
+    #output-error { color: #f87171; font-family: monospace; font-size: 0.9rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Python : La bibliothèque <code>turtle</code></h1>
+    <div class="slide-counter" id="counter">Diapositive 1 / 6</div>
+  </header>
+
+  <main>
+    <!-- DIAPOSITIVE 1 : TITRE -->
+    <section class="slide active">
+      <div style="margin: auto 0; text-align: center;">
+        <p style="color: var(--accent); font-weight: bold; letter-spacing: 2px;">PRÉSENTATION ORALE PYTHON</p>
+        <h2 style="font-size: 3rem; margin: 1rem 0;">Dessiner avec le module <code>turtle</code></h2>
+        <p style="font-size: 1.35rem; max-width: 700px; margin: 0 auto;">
+          Comment transformer des boucles et des mathématiques en art géométrique interactif.
+        </p>
+      </div>
+      <div style="text-align: center; color: var(--muted);">
+        Utilisez les flèches Gauche / Droite de votre clavier ou les boutons ci-dessous pour naviguer.
+      </div>
+    </section>
+
+    <!-- DIAPOSITIVE 2 : OBJECTIF -->
+    <section class="slide">
+      <div>
+        <h2>1. C'est quoi <code>turtle</code> et à quoi ça sert ?</h2>
+        <div class="grid-2">
+          <div class="card-box">
+            <h3>Le concept de la tortue</h3>
+            <p>
+              Imaginez une petite tortue virtuelle avec un <strong>stylo attaché sous son ventre</strong>, posée sur un écran noir ou blanc.
+            </p>
+            <p>
+              Lorsqu'on lui donne des ordres simples (avancer, tourner, changer de couleur), elle laisse une trace derrière elle.
+            </p>
+          </div>
+          <div class="card-box">
+            <h3>Utilité pratique</h3>
+            <ul>
+              <li>Visualiser en direct le fonctionnement des boucles <code>for</code>.</li>
+              <li>Créer des fractales, rosaces et illusions d'optique.</li>
+              <li>Concevoir des mini-jeux 2D (ex. : Pong ou Snake).</li>
+              <li><strong>Inclus dans Python :</strong> rien à installer !</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p style="color: var(--accent);">Question à la classe : Combien de lignes de code faut-il selon vous pour dessiner 36 carrés qui tournent ?</p>
+    </section>
+
+    <!-- DIAPOSITIVE 3 : SYNTAXE -->
+    <section class="slide">
+      <div>
+        <h2>2. Syntaxe et commandes principales</h2>
+        <p>Pour utiliser la tortue, on commence toujours par importer le module avec <code>import turtle</code> :</p>
+        <div class="grid-2" style="margin-top: 1rem;">
+          <div class="card-box">
+            <h3>Déplacements</h3>
+            <ul>
+              <li><code>t = turtle.Turtle()</code> : Crée le curseur/stylo.</li>
+              <li><code>t.forward(100)</code> : Avance de 100 pixels.</li>
+              <li><code>t.backward(50)</code> : Recule de 50 pixels.</li>
+              <li><code>t.right(90)</code> / <code>t.left(90)</code> : Pivote en degrés.</li>
+            </ul>
+          </div>
+          <div class="card-box">
+            <h3>Style et contrôle</h3>
+            <ul>
+              <li><code>t.color("cyan")</code> : Change la couleur du trait.</li>
+              <li><code>t.speed(0)</code> : Vitesse (<code>1</code> = lent, <code>0</code> = max).</li>
+              <li><code>t.penup()</code> / <code>t.pendown()</code> : Lève ou pose le stylo.</li>
+              <li><code>turtle.done()</code> : Garde la fenêtre ouverte.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIAPOSITIVE 4 : DÉMO INTERACTIVE EN DIRECT -->
+    <section class="slide">
+      <div>
+        <h2>3. Démo Interactive en Direct !</h2>
+        <div class="preset-btns">
+          <button class="secondary" onclick="loadPreset('rosace')">Modèle 1 : Rosace Néon</button>
+          <button class="secondary" onclick="loadPreset('etoile')">Modèle 2 : Étoile Hypnotique</button>
+          <button class="secondary" onclick="loadPreset('spirale')">Modèle 3 : Spirale Galaxie</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <textarea id="code-editor">import turtle
+
+ecran = turtle.Screen()
+ecran.bgcolor("black")
+
+t = turtle.Turtle()
+t.speed(0)
+couleurs = ["cyan", "magenta", "yellow", "lime"]
+
+for i in range(36):
+    t.color(couleurs[i % 4])
+    for _ in range(4):
+        t.forward(85)
+        t.right(90)
+    t.right(10)</textarea>
+            <button class="run-btn" onclick="runTurtleSimulator()">Exécuter le dessin</button>
+            <div id="output-error"></div>
+          </div>
+
+          <div>
+            <canvas id="turtle-canvas" width="440" height="270"></canvas>
+            <p style="font-size: 0.95rem; color: var(--muted); margin-top: 0.5rem;">
+              Astuce : Demandez à un élève de changer l'angle <code>t.right(10)</code> ou la distance <code>t.forward(85)</code> et cliquez sur <strong>Exécuter le dessin</strong> !
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIAPOSITIVE 5 : AVANTAGES ET LIMITATIONS -->
+    <section class="slide">
+      <div>
+        <h2>4. Avantages et limitations</h2>
+        <div class="grid-2" style="margin-top: 1rem;">
+          <div class="card-box">
+            <h3 style="color: #4ade80;">Avantages</h3>
+            <ul>
+              <li><strong>Zéro installation :</strong> Fait partie de la bibliothèque standard de Python.</li>
+              <li><strong>Très visuel :</strong> Idéal pour comprendre la logique des boucles et des angles.</li>
+              <li><strong>Interactif :</strong> Peut détecter les clics de souris et les touches du clavier.</li>
+            </ul>
+          </div>
+          <div class="card-box">
+            <h3 style="color: #f87171;">Limitations</h3>
+            <ul>
+              <li><strong>Lenteur :</strong> Dessiner des milliers de formes complexes prend du temps.</li>
+              <li><strong>2D uniquement :</strong> Pas conçu pour la 3D ou les jeux modernes (on utilise plutôt <code>Pygame</code>).</li>
+              <li><strong>Interface simple :</strong> Pas de boutons ou de menus modernes intégrés.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIAPOSITIVE 6 : SOURCES -->
+    <section class="slide">
+      <div>
+        <h2>5. Sources utilisées</h2>
+        <div class="card-box" style="margin-top: 1.5rem;">
+          <ul>
+            <li>
+              <strong>Documentation officielle Python :</strong>
+              <code>docs.python.org/3/library/turtle.html</code> — turtle — Turtle graphics
+            </li>
+            <li>
+              <strong>Real Python :</strong>
+              <code>realpython.com/beginners-guide-python-turtle/</code> — The Beginner's Guide to Python Turtle
+            </li>
+            <li>
+              <strong>GeeksforGeeks :</strong>
+              <code>geeksforgeeks.org/turtle-programming-python/</code> — Turtle Programming in Python
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div style="text-align: center;">
+        <h3>Merci pour votre attention ! Avez-vous des questions ?</h3>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="secondary" onclick="changeSlide(-1)">Précédent</button>
+    <button onclick="changeSlide(1)">Suivant</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    let animId = null;
+
+    function updateSlide() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      counter.textContent = `Diapositive ${currentSlide + 1} / ${slides.length}`;
+      if (currentSlide === 3) {
+        setTimeout(runTurtleSimulator, 100);
+      }
+    }
+
+    function changeSlide(dir) {
+      currentSlide = Math.max(0, Math.min(slides.length - 1, currentSlide + dir));
+      updateSlide();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    const presets = {
+      rosace: `import turtle
+
+ecran = turtle.Screen()
+ecran.bgcolor("black")
+
+t = turtle.Turtle()
+t.speed(0)
+couleurs = ["cyan", "magenta", "yellow", "lime"]
+
+for i in range(36):
+    t.color(couleurs[i % 4])
+    for _ in range(4):
+        t.forward(85)
+        t.right(90)
+    t.right(10)`,
+      etoile: `import turtle
+
+ecran = turtle.Screen()
+ecran.bgcolor("black")
+
+t = turtle.Turtle()
+t.speed(0)
+t.color("gold")
+
+for i in range(55):
+    t.forward(i * 4)
+    t.right(144)`,
+      spirale: `import turtle
+
+ecran = turtle.Screen()
+ecran.bgcolor("black")
+
+t = turtle.Turtle()
+t.speed(0)
+couleurs = ["red", "orange", "yellow", "green", "cyan", "violet"]
+
+for x in range(95):
+    t.color(couleurs[x % 6])
+    t.forward(x * 1.8)
+    t.left(59)`
+    };
+
+    function loadPreset(name) {
+      document.getElementById('code-editor').value = presets[name];
+      runTurtleSimulator();
+    }
+
+    function evalMath(expr, vars) {
+      let cleaned = expr.trim();
+      for (const [k, v] of Object.entries(vars)) {
+        cleaned = cleaned.replace(new RegExp(`\\b${k}\\b`, 'g'), v);
+      }
+      if (!/^[0-9+\-*/().\s%]+$/.test(cleaned)) return NaN;
+      return Function('"use strict";return (' + cleaned + ')')();
+    }
+
+    function runTurtleSimulator() {
+      if (animId) cancelAnimationFrame(animId);
+      const code = document.getElementById('code-editor').value;
+      const errorBox = document.getElementById('output-error');
+      errorBox.textContent = "";
+
+      const canvas = document.getElementById('turtle-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let bgColor = "black";
+      const bgMatch = code.match(/bgcolor\(\s*["']([^"']+)["']\s*\)/);
+      if (bgMatch) bgColor = bgMatch[1];
+
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let palette = ["cyan"];
+      const listMatch = code.match(/couleurs\s*=\s*\[([^\]]+)\]/);
+      if (listMatch) {
+        palette = listMatch[1].split(',').map(s => s.replace(/["'\s]/g, '')).filter(Boolean);
+      } else {
+        const singleColor = code.match(/\.color\(\s*["']([^"']+)["']\s*\)/);
+        if (singleColor) palette = [singleColor[1]];
+      }
+
+      const lines = code.split('\n');
+      const commands = [];
+
+      function executeBlock(blockLines, baseIndent, vars) {
+        let idx = 0;
+        while (idx < blockLines.length) {
+          const raw = blockLines[idx];
+          if (!raw.trim() || raw.trim().startsWith('#')) { idx++; continue; }
+          const indent = raw.search(/\S/);
+          if (indent < baseIndent) break;
+          const line = raw.trim();
+
+          const forMatch = line.match(/^for\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+in\s+range\(([^)]+)\)\s*:/);
+          if (forMatch) {
+            const varName = forMatch[1];
+            const count = Math.min(300, Math.floor(evalMath(forMatch[2], vars)));
+            const subLines = [];
+            idx++;
+            while (idx < blockLines.length) {
+              const subRaw = blockLines[idx];
+              if (!subRaw.trim() || subRaw.trim().startsWith('#')) { subLines.push(subRaw); idx++; continue; }
+              const subIndent = subRaw.search(/\S/);
+              if (subIndent > indent) { subLines.push(subRaw); idx++; }
+              else break;
+            }
+            for (let v = 0; v < count; v++) {
+              const nextVars = { ...vars };
+              if (varName !== '_') nextVars[varName] = v;
+              executeBlock(subLines, indent + 1, nextVars);
+            }
+            continue;
+          }
+
+          const colorMatch = line.match(/\.color\(([^)]+)\)/);
+          if (colorMatch) {
+            const arg = colorMatch[1].trim();
+            if (arg.startsWith('"') || arg.startsWith("'")) {
+              commands.push({ type: 'color', value: arg.replace(/["']/g, '') });
+            } else if (arg.includes('[')) {
+              const idxExpr = arg.slice(arg.indexOf('[') + 1, arg.indexOf(']'));
+              const cIdx = Math.floor(evalMath(idxExpr, vars)) % palette.length;
+              commands.push({ type: 'color', value: palette[cIdx] || 'cyan' });
+            }
+          }
+
+          const fwdMatch = line.match(/\.forward\(([^)]+)\)/);
+          if (fwdMatch) {
+            const dist = evalMath(fwdMatch[1], vars);
+            if (!isNaN(dist)) commands.push({ type: 'forward', value: dist });
+          }
+
+          const backMatch = line.match(/\.backward\(([^)]+)\)/);
+          if (backMatch) {
+            const dist = evalMath(backMatch[1], vars);
+            if (!isNaN(dist)) commands.push({ type: 'forward', value: -dist });
+          }
+
+          const rightMatch = line.match(/\.right\(([^)]+)\)/);
+          if (rightMatch) {
+            const ang = evalMath(rightMatch[1], vars);
+            if (!isNaN(ang)) commands.push({ type: 'turn', value: ang });
+          }
+
+          const leftMatch = line.match(/\.left\(([^)]+)\)/);
+          if (leftMatch) {
+            const ang = evalMath(leftMatch[1], vars);
+            if (!isNaN(ang)) commands.push({ type: 'turn', value: -ang });
+          }
+
+          if (line.includes('.penup()')) commands.push({ type: 'pen', value: false });
+          if (line.includes('.pendown()')) commands.push({ type: 'pen', value: true });
+
+          idx++;
+        }
+      }
+
+      try {
+        executeBlock(lines, 0, {});
+      } catch (e) {
+        errorBox.textContent = "Erreur de syntaxe dans le code.";
+        return;
+      }
+
+      let x = canvas.width / 2;
+      let y = canvas.height / 2;
+      let angle = 0;
+      let penDown = true;
+      let strokeColor = palette[0] || "cyan";
+      let step = 0;
+
+      ctx.lineWidth = 1.6;
+
+      function animate() {
+        const batch = 4;
+        for (let b = 0; b < batch && step < commands.length; b++, step++) {
+          const cmd = commands[step];
+          if (cmd.type === 'color') strokeColor = cmd.value;
+          else if (cmd.type === 'pen') penDown = cmd.value;
+          else if (cmd.type === 'turn') angle += (cmd.value * Math.PI) / 180;
+          else if (cmd.type === 'forward') {
+            const nx = x + Math.cos(angle) * cmd.value;
+            const ny = y + Math.sin(angle) * cmd.value;
+            if (penDown) {
+              ctx.beginPath();
+              ctx.strokeStyle = strokeColor;
+              ctx.moveTo(x, y);
+              ctx.lineTo(nx, ny);
+              ctx.stroke();
+            }
+            x = nx;
+            y = ny;
+          }
+        }
+        if (step < commands.length) {
+          animId = requestAnimationFrame(animate);
+        }
+      }
+
+      animate();
+    }
+  </script>
+</body>
+</html>
