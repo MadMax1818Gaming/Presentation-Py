@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Turtle — Guide des commandes</title>
+<style>
+:root{--bg:#0b1020;--panel:#141d33;--panel2:#1a2742;--text:#edf3ff;--muted:#a9b8d3;--blue:#69a7ff;--cyan:#62e3d1;--line:#2b3b5d;--yellow:#ffd479}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#1b3155 0,transparent 35%),var(--bg);color:var(--text);font-family:Arial,sans-serif;line-height:1.6}
+header{padding:64px 8% 48px;background:linear-gradient(120deg,#152747dd,#111a30dd);border-bottom:1px solid var(--line)}
+header .tag{color:var(--cyan);font-weight:bold;letter-spacing:2px;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.08;margin:12px 0}
+header p{max-width:720px;color:var(--muted);font-size:1.1rem}
+.wrap{width:min(1180px,90%);margin:34px auto}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+input,select{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:13px 15px;border-radius:10px;font-size:1rem}
+input{flex:1;min-width:220px}
+h2{margin:38px 0 14px;font-size:1.65rem}
+.intro{background:var(--panel);padding:22px;border:1px solid var(--line);border-radius:16px;margin-bottom:28px}
+code{font-family:Consolas,monospace;color:var(--cyan)}
+pre{overflow:auto;background:#080e1c;padding:14px;border-radius:10px;border:1px solid #263653;color:#dceaff;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:17px}
+.card{background:linear-gradient(150deg,var(--panel),#10192c);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);border-color:var(--blue)}
+.card h3{margin:0 0 4px;font-size:1.15rem;color:#fff}
+.category{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--blue);font-weight:bold}
+.card p{color:var(--muted);margin:9px 0}
+.visual{height:130px;background:#0a1325;border-radius:11px;margin:12px 0;display:grid;place-items:center;border:1px solid #223451}
+.visual svg{width:100%;height:100%}
+.tip{color:var(--yellow);font-size:.86rem}
+footer{border-top:1px solid var(--line);padding:28px 5%;text-align:center;color:var(--muted);margin-top:50px}
+a{color:var(--cyan)}
+@media(max-width:600px){header{padding:45px 6%}.wrap{width:92%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="tag">Guide visuel • Python</div>
+ <h1>Les commandes<br><span style="color:var(--cyan)">Turtle</span></h1>
+ <p>Un guide pour comprendre comment déplacer la tortue, dessiner des formes, changer les couleurs et contrôler le dessin avec Python.</p>
+</header>
+<main class="wrap">
+ <section class="intro">
+  <h2 style="margin-top:0">Avant de commencer</h2>
+  <p><strong>Turtle</strong> est un module Python qui permet de dessiner à l'écran en donnant des instructions à une petite tortue. La tortue possède une position, une direction et un crayon.</p>
+  <pre>import turtle
+
+t = turtle.Turtle()
+t.forward(100)
+turtle.done()</pre>
+  <p><code>import turtle</code> charge le module. <code>turtle.Turtle()</code> crée une tortue. <code>turtle.done()</code> garde la fenêtre de dessin ouverte.</p>
+  <p class="tip">Conseil : essaie les exemples dans un fichier Python. Les distances sont généralement en pixels.</p>
+ </section>
+ <div class="toolbar">
+  <input id="search" type="search" placeholder="Rechercher une commande (ex. forward, couleur...)">
+  <select id="filter">
+   <option value="all">Toutes les catégories</option><option value="Mouvement">Mouvement</option><option value="Crayon">Crayon</option><option value="Formes">Formes</option><option value="Apparence">Apparence</option><option value="Informations">Informations</option><option value="Fenêtre">Fenêtre</option>
+  </select>
+ </div>
+ <div id="sections"></div>
+</main>
+<footer>Guide pédagogique Python Turtle • Les commandes présentées sont celles du module standard <code>turtle</code>.</footer>
+<script>
+const items = [
+["forward(distance)","Mouvement","Avance la tortue de la distance indiquée, dans la direction où elle regarde.","t.forward(100)","La tortue avance de 100 unités.","forward"],
+["backward(distance)","Mouvement","Recule sans changer la direction dans laquelle la tortue regarde.","t.backward(60)","La tortue recule de 60 unités.","backward"],
+["right(angle)","Mouvement","Tourne vers la droite du nombre de degrés indiqué.","t.right(90)","Tourne de 90° vers la droite.","right"],
+["left(angle)","Mouvement","Tourne vers la gauche du nombre de degrés indiqué.","t.left(45)","Tourne de 45° vers la gauche.","left"],
+["goto(x, y)","Mouvement","Déplace la tortue vers une position précise sur le plan. Elle dessine si le crayon est baissé.","t.goto(80, 40)","Va à la coordonnée x=80, y=40.","goto"],
+["setx(x)","Mouvement","Change seulement la coordonnée horizontale (gauche/droite).","t.setx(120)","Place la tortue à x=120.","x"],
+["sety(y)","Mouvement","Change seulement la coordonnée verticale (haut/bas).","t.sety(-50)","Place la tortue à y=-50.","y"],
+["home()","Mouvement","Ramène la tortue au centre (0, 0) et à sa direction de départ.","t.home()","Retour au point de départ.","home"],
+["setheading(angle)","Mouvement","Fixe la direction de la tortue. 0° = droite, 90° = haut, 180° = gauche.","t.setheading(90)","La tortue regarde vers le haut.","heading"],
+["circle(radius)","Formes","Dessine un cercle ou un arc avec le rayon donné.","t.circle(50)","Dessine un cercle de rayon 50.","circle"],
+["dot(size, color)","Formes","Dessine un point rempli à la position actuelle.","t.dot(18, 'red')","Dessine un point rouge de 18 unités.","dot"],
+["stamp()","Formes","Imprime une copie de la forme de la tortue à sa position actuelle.","t.stamp()","Laisse une empreinte de tortue.","stamp"],
+["clearstamp(id)","Formes","Efface une empreinte précise créée avec stamp().","empreinte = t.stamp()\\nt.clearstamp(empreinte)","Efface l'empreinte choisie.","stamp"],
+["clearstamps(n)","Formes","Efface des empreintes. Un nombre positif enlève les plus anciennes; un nombre négatif, les plus récentes.","t.clearstamps()","Sans argument, efface toutes les empreintes.","stamp"],
+["penup()","Crayon","Lève le crayon : la tortue peut bouger sans tracer de ligne.","t.penup()\\nt.forward(50)","Elle se déplace sans dessiner.","penup"],
+["pendown()","Crayon","Baisse le crayon pour recommencer à dessiner pendant les déplacements.","t.pendown()","Les prochains déplacements laissent une ligne.","pendown"],
+["pensize(width)","Crayon","Change l'épaisseur du trait.","t.pensize(5)","Utilise une ligne de 5 unités.","thick"],
+["pencolor(color)","Crayon","Change la couleur du contour ou du trait.","t.pencolor('blue')","Les traits deviennent bleus.","color"],
+["fillcolor(color)","Crayon","Choisit la couleur utilisée à l'intérieur d'une forme remplie.","t.fillcolor('orange')","L'intérieur sera orange.","fill"],
+["begin_fill() / end_fill()","Crayon","Délimite une forme à remplir : commence avant de tracer et termine après avoir fermé la forme.","t.begin_fill()\\nfor i in range(4):\\n    t.forward(80)\\n    t.right(90)\\nt.end_fill()","Remplit le carré avec la couleur choisie.","fill"],
+["speed(value)","Apparence","Règle la vitesse du dessin. 1 est lent, 10 est rapide et 0 est le plus rapide.","t.speed(5)","Dessine à une vitesse moyenne.","speed"],
+["shape(name)","Apparence","Change la forme du curseur : par exemple 'turtle', 'arrow', 'circle', 'square' ou 'triangle'.","t.shape('turtle')","Affiche une tortue comme curseur.","shape"],
+["shapesize(stretch_wid, stretch_len)","Apparence","Agrandit ou réduit la forme de la tortue.","t.shapesize(2, 3)","Deux fois plus haute et trois fois plus longue.","shape"],
+["hideturtle()","Apparence","Cache le curseur de la tortue sans effacer le dessin.","t.hideturtle()","Le curseur disparaît.","hide"],
+["showturtle()","Apparence","Affiche de nouveau le curseur de la tortue.","t.showturtle()","Le curseur réapparaît.","show"],
+["write(text)","Apparence","Écrit du texte à la position actuelle de la tortue.","t.write('Bonjour!')","Écrit Bonjour! dans la fenêtre.","write"],
+["position() / pos()","Informations","Retourne les coordonnées actuelles de la tortue.","print(t.position())","Affiche une paire de coordonnées (x, y).","coords"],
+["xcor() et ycor()","Informations","Retourne séparément la coordonnée horizontale ou verticale.","print(t.xcor())\\nprint(t.ycor())","Affiche x puis y.","coords"],
+["heading()","Informations","Retourne l'angle actuel de la direction de la tortue.","print(t.heading())","Affiche la direction en degrés.","heading"],
+["isdown()","Informations","Indique si le crayon est baissé (True) ou levé (False).","print(t.isdown())","Vérifie si la tortue est en train de tracer.","penup"],
+["clear()","Fenêtre","Efface les dessins de cette tortue, mais ne remet pas forcément sa position à zéro.","t.clear()","La zone dessinée par cette tortue est effacée.","clear"],
+["reset()","Fenêtre","Efface le dessin et remet la tortue à ses réglages et sa position de départ.","t.reset()","Recommence avec une tortue réinitialisée.","reset"],
+["bgcolor(color)","Fenêtre","Change la couleur de fond de la fenêtre Turtle.","turtle.bgcolor('lightblue')","Le fond devient bleu pâle.","bg"],
+["title(text)","Fenêtre","Donne un titre à la fenêtre de dessin.","turtle.title('Mon dessin')","Le titre de la fenêtre change.","title"],
+["screensize(w, h)","Fenêtre","Définit la taille de la zone de dessin (pas nécessairement la taille de la fenêtre).","turtle.screensize(600, 400)","Zone de dessin de 600 × 400.","screen"],
+["exitonclick()","Fenêtre","Ferme la fenêtre Turtle lorsque l'utilisateur clique dessus.","turtle.exitonclick()","Un clic permet de fermer la fenêtre.","click"],
+["done()","Fenêtre","Indique que le programme Turtle a terminé et garde la fenêtre active.","turtle.done()","À placer généralement à la fin du programme.","done"]
+];
+
+function art(kind){
+ const base='<svg viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#62e3d1"/></marker></defs>';
+ const line=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#62e3d1" stroke-width="4" fill="none" marker-end="url(#arr)" stroke-linecap="round"/>`;
+ const turtle=(x=150,y=65,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><ellipse rx="17" ry="12" fill="#69a7ff"/><circle cx="15" cy="0" r="7" fill="#62e3d1"/><path d="M-8 -9 L-16 -17 M-8 9 L-16 17 M2 -10 L0 -18 M2 10 L0 18" stroke="#69a7ff" stroke-width="5" stroke-linecap="round"/></g>`;
+ let drawing='';
+ if(['forward','backward','x','y','goto','home'].includes(kind)) drawing=line(55,65,235,65)+turtle(kind==='backward'?210:80,65,kind==='backward'?180:0);
+ else if(['right','left','heading'].includes(kind)) drawing=`<path d="M95 90 A55 55 0 0 1 205 90" stroke="#62e3d1" stroke-width="4" fill="none" marker-end="url(#arr)"/>`+turtle(150,70,kind==='left'?-90:90);
+ else if(kind==='circle') drawing='<circle cx="150" cy="65" r="42" fill="none" stroke="#62e3d1" stroke-width="4"/>'+turtle(192,65,90);
+ else if(['dot','stamp'].includes(kind)) drawing='<circle cx="150" cy="65" r="12" fill="#62e3d1"/>'+turtle(205,65);
+ else if(['penup','pendown','thick'].includes(kind)) drawing=line(50,90,250,90)+'<path d="M60 48 L240 48" stroke="#69a7ff" stroke-width="'+(kind==='thick'?9:3)+'" stroke-dasharray="'+(kind==='penup'?'7 8':'0')+'"/>'+turtle(150,45);
+ else if(['color','fill'].includes(kind)) drawing='<path d="M100 100 L100 40 L200 40 L200 100 Z" fill="'+(kind==='fill'?'#ffb45f':'none')+'" stroke="#62e3d1" stroke-width="6"/>'+turtle(150,20);
+ else if(kind==='fill') drawing='<rect x="95" y="25" width="110" height="80" rx="5" fill="#ffb45f" stroke="#62e3d1" stroke-width="4"/>';
+ else if(['hide','show','shape'].includes(kind)) drawing=turtle(150,65);
+ else if(kind==='speed') drawing='<path d="M75 85 A75 75 0 0 1 225 85" fill="none" stroke="#69a7ff" stroke-width="8"/><path d="M150 85 L195 45" stroke="#62e3d1" stroke-width="5"/>';
+ else if(kind==='write') drawing='<text x="150" y="75" text-anchor="middle" fill="#62e3d1" font-size="25" font-family="Arial">Bonjour!</text>';
+ else if(kind==='coords') drawing='<path d="M55 100 L250 100 M150 115 L150 15" stroke="#7185a7" stroke-width="2"/><circle cx="205" cy="45" r="7" fill="#62e3d1"/><text x="215" y="38" fill="#edf3ff" font-size="12">(x, y)</text>';
+ else drawing='<rect x="70" y="25" width="160" height="80" rx="10" fill="#1a2742" stroke="#69a7ff" stroke-width="3"/>'+turtle(150,65);
+ return base+drawing+'</svg>';
+}
+const container=document.getElementById('sections');
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const f=document.getElementById('filter').value;
+ const filtered=items.filter(a=>(f==='all'||a[1]===f)&&a.join(' ').toLowerCase().includes(q));
+ const groups=[...new Set(filtered.map(a=>a[1]))];
+ container.innerHTML=groups.map(g=>`<section><h2>${g}</h2><div class="grid">${filtered.filter(a=>a[1]===g).map(a=>`<article class="card"><div class="category">${a[1]}</div><h3><code>${a[0]}</code></h3><div class="visual">${art(a[5])}</div><p>${a[2]}</p><pre>${a[3].replaceAll('\\\\n','\n')}</pre><p class="tip">${a[4]}</p></article>`).join('')}</div></section>`).join('')||'<p>Aucune commande trouvée.</p>';
+}
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('filter').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
