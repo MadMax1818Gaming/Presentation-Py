@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="drawing-repository" content="">
+<meta name="drawing-branch" content="">
 <title>Python Turtle — Guide interactif</title>
 <style>
 :root{--bg:#0b1020;--panel:#141d33;--panel2:#1a2742;--text:#edf3ff;--muted:#a9b8d3;--blue:#69a7ff;--cyan:#62e3d1;--line:#2b3b5d;--yellow:#ffd479}
@@ -52,15 +54,27 @@ button:hover,.button:hover{background:#315d8d}
 .slide-caption{width:min(100%,650px);margin:0;color:var(--muted);text-align:left}
 .slide-controls{display:flex;justify-content:center;gap:12px;align-items:center;margin-top:16px}
 .slide-controls button:disabled{opacity:.45;cursor:not-allowed}
-.big-art{background:#091326;border:1px solid #263653;border-radius:18px;padding:12px}
-.big-art svg{width:100%;height:auto;display:block}
 .advanced-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
 .advanced-card{background:linear-gradient(150deg,var(--panel),#10192c);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
 .advanced-card .visual{height:240px}
-.advanced-card pre{min-height:180px}
 .advanced-card .category{margin-bottom:5px}
+.preview-clickable{cursor:zoom-in}
+.preview-clickable:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.fullscreen-open{margin:0 0 8px}
+.repo-panel{margin-top:24px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.repo-panel details{margin-top:14px;color:var(--muted)}
+.repo-panel summary{cursor:pointer;color:var(--cyan);font-weight:bold}
+.repo-panel pre{white-space:pre;overflow:auto}
+.preview-modal[hidden]{display:none}
+.preview-modal{position:fixed;inset:0;z-index:20;overflow-y:auto;background:#0b1020;padding:16px 4% 32px}
+body.preview-open{overflow:hidden}
+.preview-modal-panel{max-width:1200px;margin:0 auto}
+.preview-modal-toolbar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;background:#0b1020}
+.preview-modal .visual{height:min(68vh,720px);margin:10px 0 18px}
+.preview-modal textarea.code-editor{min-height:38vh}
+.preview-modal h2{margin:0}
 footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);padding:25px}
-@media(max-width:700px){nav{position:static;padding:12px 4%}.tab{flex:1 1 42%}.split{grid-template-columns:1fr}main{width:94%}.slide{min-height:350px;padding:14px}.advanced-card .visual{height:190px}}
+@media(max-width:700px){nav{position:static;padding:12px 4%}.tab{flex:1 1 42%}.split{grid-template-columns:1fr}main{width:94%}.slide{min-height:350px;padding:14px}.advanced-card .visual{height:190px}.preview-modal .visual{height:55vh}.preview-modal{padding:10px 3% 24px}}
 </style>
 </head>
 <body>
@@ -166,19 +180,47 @@ t = turtle.Turtle()</pre>
    <button id="prevSlide">← Précédent</button>
    <button id="nextSlide">Suivant →</button>
   </div>
-  <p class="muted" id="slideHint">Document de sourse : https://docs.google.com/document/d/1z0zpli5WZXTinaJZv0Hw3dl210cPnVvoKnFuiiZ9_fU/edit?usp=sharing</p>
+  <p class="muted" id="slideHint">Astuce : les flèches du clavier permettent aussi de naviguer entre les étapes.</p>
   <button id="toShowcase" style="margin-top:18px;background:#176c69;border-color:#62e3d1">Voir la puissance de Turtle →</button>
  </div>
 </section>
 
 <section class="page" id="showcase">
  <h2>La puissance de Turtle</h2>
- <p class="muted">Modifie le code et observe le dessin en direct. Les deux exemples avancés représentent une voiture et un chien.</p>
- <div class="note">L'aperçu comprend les commandes Turtle courantes et les boucles <code>range()</code>. Une commande non prise en charge est signalée sous l'éditeur.</div>
+ <p class="muted">Les fichiers Python ajoutés au dossier <code>drawings/</code> du dépôt apparaissent ici pour tous les visiteurs. Tu peux modifier le code dans l'aperçu pour tester des changements en direct.</p>
  <div class="advanced-grid" id="advancedGrid"></div>
- <div class="note"><strong>À retenir :</strong> les boucles, les angles et les couleurs transforment quelques instructions simples en motifs complexes.</div>
+ <div class="upload-panel repo-panel">
+  <h3>Dessins du dépôt GitHub</h3>
+  <p class="muted">Pour publier un dessin pour tout le monde, ajoute un fichier <code>.py</code> directement dans le dossier <code>drawings/</code> du dépôt. Après publication du site, il apparaîtra automatiquement ici. Il n'y a pas de bouton d'import pour les visiteurs.</p>
+  <p class="preview-status" id="repositoryStatus" aria-live="polite">Chargement des dessins du dépôt…</p>
+  <details>
+   <summary>Comment ajouter un dessin au dépôt</summary>
+   <p>Enregistre le fichier en UTF-8 et ajoute-le directement dans <code>drawings/</code> (pas dans un sous-dossier). Seuls les fichiers <code>.py</code> de 200 Ko maximum sont chargés. Sur une adresse <code>owner.github.io</code>, le dépôt est détecté automatiquement. Pour un domaine personnalisé, renseigne <code>owner/repository</code> dans la balise <code>drawing-repository</code> ci-dessus; renseigne aussi <code>drawing-branch</code> si le site et les dessins ne sont pas sur la branche par défaut.</p>
+   <p>Utilise <code>t</code> comme tortue, une instruction par ligne et quatre espaces pour indenter les boucles. L'aperçu lit les commandes prises en charge, il ne lance pas Python. Les modifications faites dans l'éditeur de la page ne changent pas le fichier du dépôt.</p>
+   <pre><code>import turtle
+
+t = turtle.Turtle()
+t.pencolor("#62e3d1")
+t.forward(100)
+t.left(90)
+t.forward(100)</code></pre>
+   <p class="muted">Commandes reconnues : <code>forward</code>, <code>backward</code>, <code>right</code>, <code>left</code>, <code>goto</code>, <code>setx</code>, <code>sety</code>, <code>setheading</code>, <code>home</code>, <code>penup</code>, <code>pendown</code>, <code>circle</code> (cercle complet), <code>dot</code>, <code>pencolor</code>, <code>fillcolor</code>, <code>pensize</code>, <code>begin_fill</code>, <code>end_fill</code>, <code>clear</code> et les boucles <code>for ... in range(...)</code>. Les fonctions personnalisées, imports autres que <code>turtle</code> et commandes non listées ne sont pas exécutés dans l'aperçu.</p>
+  </details>
+ </div>
 </section>
 </main>
+<div class="preview-modal" id="previewModal" hidden aria-hidden="true">
+ <div class="preview-modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="preview-modal-toolbar">
+   <h2 id="modalTitle">Aperçu du dessin</h2>
+   <button id="closePreview" type="button">Fermer ✕</button>
+  </div>
+  <p class="muted">Le dessin est en haut. Fais défiler pour voir ou modifier son code.</p>
+  <div class="visual"><svg id="fullscreenArt" viewBox="0 0 520 320" role="img" aria-label="Aperçu agrandi du dessin"></svg></div>
+  <textarea class="code-editor" id="fullscreenCode" spellcheck="false" aria-label="Code Python du dessin agrandi"></textarea>
+  <p class="preview-status" id="fullscreenStatus" aria-live="polite"></p>
+ </div>
+</div>
 <footer>Guide pédagogique Python Turtle • Exemples conçus pour être copiés et testés.</footer>
 <script>
 const items=[
@@ -284,12 +326,22 @@ function interpretTurtle(source){
  const first=lines.findIndex(line=>line.text&&!line.text.startsWith("#"));if(first>=0){if(lines[first].indent!==0)throw new PreviewError("Le code doit commencer sans indentation.");executeBlock(first,lines.length,0);}
  flushPath();return{shapes,background,commands};
 }
-function renderTurtlePreview(source,svg){const drawing=interpretTurtle(source),width=520,height=320,padding=20,xs=[],ys=[];for(const shape of drawing.shapes){if(shape.type==="path"){for(const point of shape.points){xs.push(point[0]);ys.push(point[1]);}}else{xs.push(shape.x-shape.radius,shape.x+shape.radius);ys.push(shape.y-shape.radius,shape.y+shape.radius);}}if(!xs.length){xs.push(-1,1);ys.push(-1,1);}const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min((width-padding*2)/(maxX-minX||1),(height-padding*2)/(maxY-minY||1)),originX=(width-(maxX-minX)*scale)/2,originY=(height-(maxY-minY)*scale)/2,mapX=value=>originX+(value-minX)*scale,mapY=value=>height-originY-(value-minY)*scale,ns="http://www.w3.org/2000/svg";while(svg.firstChild)svg.removeChild(svg.firstChild);const bg=document.createElementNS(ns,"rect");bg.setAttribute("width",width);bg.setAttribute("height",height);bg.setAttribute("fill",drawing.background);svg.appendChild(bg);svg.setAttribute("viewBox",`0 0 ${width} ${height}`);for(const shape of drawing.shapes){const element=document.createElementNS(ns,shape.type);if(shape.type==="path"){const d=shape.points.map((point,index)=>`${index?"L":"M"}${mapX(point[0]).toFixed(2)} ${mapY(point[1]).toFixed(2)}`).join(" ")+(shape.closed?" Z":"");element.setAttribute("d",d);element.setAttribute("fill",shape.fill);element.setAttribute("stroke",shape.stroke);element.setAttribute("stroke-width",(shape.width*scale).toFixed(2));element.setAttribute("stroke-linejoin","round");element.setAttribute("stroke-linecap","round");}else{element.setAttribute("cx",mapX(shape.x).toFixed(2));element.setAttribute("cy",mapY(shape.y).toFixed(2));element.setAttribute("r",(shape.radius*scale).toFixed(2));element.setAttribute("fill",shape.fill);element.setAttribute("stroke",shape.stroke);element.setAttribute("stroke-width",(shape.width*scale).toFixed(2));}svg.appendChild(element);}return drawing.commands;}
-function attachLivePreview(editorId,svgId,statusId){const editor=document.getElementById(editorId),svg=document.getElementById(svgId),status=document.getElementById(statusId);let timer;const update=()=>{try{const commands=renderTurtlePreview(editor.value,svg);status.textContent=`Aperçu actualisé (${commands} instructions).`;status.classList.remove("error");}catch(error){if(!(error instanceof PreviewError))throw error;status.textContent=`Aperçu non actualisé : ${error.message}`;status.classList.add("error");}};editor.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(update,180);});update();}
-function escapeHtml(text){return text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");}
-document.getElementById('exampleGrid').innerHTML=examples.map((e,i)=>`<article class="example"><h3>${e.title}</h3><p class="muted">${e.desc}</p><div class="visual"><svg id="exampleArt${i}" viewBox="0 0 520 320" role="img" aria-label="Aperçu modifiable de ${e.title}"></svg></div><textarea class="code-editor" id="ex${i}" spellcheck="false" aria-label="Code Python de ${e.title}">${escapeHtml(e.code)}</textarea><p class="preview-status" id="exampleStatus${i}" aria-live="polite"></p><div class="copyrow"><button class="copy" data-target="ex${i}">Copier le code</button></div></article>`).join('');
+function renderTurtlePreview(source,svg){const drawing=interpretTurtle(source),width=520,height=320,padding=20,xs=[],ys=[];for(const shape of drawing.shapes){if(shape.type==="path"){for(const point of shape.points){xs.push(point[0]);ys.push(point[1]);}}else{xs.push(shape.x-shape.radius,shape.x+shape.radius);ys.push(shape.y-shape.radius,shape.y+shape.radius);}}if(!xs.length){xs.push(-1,1);ys.push(-1,1);}const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min(1.2,(width-padding*2)/(maxX-minX||1),(height-padding*2)/(maxY-minY||1)),originX=(width-(maxX-minX)*scale)/2,originY=(height-(maxY-minY)*scale)/2,mapX=value=>originX+(value-minX)*scale,mapY=value=>height-originY-(value-minY)*scale,ns="http://www.w3.org/2000/svg";while(svg.firstChild)svg.removeChild(svg.firstChild);const bg=document.createElementNS(ns,"rect");bg.setAttribute("width",width);bg.setAttribute("height",height);bg.setAttribute("fill",drawing.background);svg.appendChild(bg);svg.setAttribute("viewBox",`0 0 ${width} ${height}`);for(const shape of drawing.shapes){const element=document.createElementNS(ns,shape.type);if(shape.type==="path"){const d=shape.points.map((point,index)=>`${index?"L":"M"}${mapX(point[0]).toFixed(2)} ${mapY(point[1]).toFixed(2)}`).join(" ")+(shape.closed?" Z":"");element.setAttribute("d",d);element.setAttribute("fill",shape.fill);element.setAttribute("stroke",shape.stroke);element.setAttribute("stroke-width",(shape.width*scale).toFixed(2));element.setAttribute("stroke-linejoin","round");element.setAttribute("stroke-linecap","round");}else{element.setAttribute("cx",mapX(shape.x).toFixed(2));element.setAttribute("cy",mapY(shape.y).toFixed(2));element.setAttribute("r",(shape.radius*scale).toFixed(2));element.setAttribute("fill",shape.fill);element.setAttribute("stroke",shape.stroke);element.setAttribute("stroke-width",(shape.width*scale).toFixed(2));}svg.appendChild(element);}return drawing.commands;}
+function refreshPreview(editor,svg,status){try{const commands=renderTurtlePreview(editor.value,svg);status.textContent=`Aperçu actualisé (${commands} instructions).`;status.classList.remove("error");}catch(error){if(!(error instanceof PreviewError))throw error;status.textContent=`Aperçu non actualisé : ${error.message}`;status.classList.add("error");}}
+let activePreviewEditor=null,previewOpener=null;
+function attachLivePreview(editorId,svgId,statusId){const editor=document.getElementById(editorId),svg=document.getElementById(svgId),status=document.getElementById(statusId),update=()=>refreshPreview(editor,svg,status);editor.addEventListener("input",()=>{if(activePreviewEditor===editorId){document.getElementById("fullscreenCode").value=editor.value;refreshPreview(editor,document.getElementById("fullscreenArt"),document.getElementById("fullscreenStatus"));}update();});update();}
+function escapeHtml(text){return text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");}
+document.getElementById('exampleGrid').innerHTML=examples.map((e,i)=>`<article class="example"><h3>${e.title}</h3><p class="muted">${e.desc}</p><div class="visual preview-clickable" data-editor-id="ex${i}" data-title="${e.title}" tabindex="0" role="button" aria-label="Agrandir ${e.title} et son code"><svg id="exampleArt${i}" viewBox="0 0 520 320" role="img" aria-label="Aperçu modifiable de ${e.title}"></svg></div><button class="fullscreen-open" type="button" data-editor-id="ex${i}" data-title="${e.title}">Plein écran : dessin + code</button><textarea class="code-editor" id="ex${i}" spellcheck="false" aria-label="Code Python de ${e.title}">${escapeHtml(e.code)}</textarea><p class="preview-status" id="exampleStatus${i}" aria-live="polite"></p><div class="copyrow"><button class="copy" data-target="ex${i}">Copier le code</button></div></article>`).join('');
 examples.forEach((e,i)=>attachLivePreview(`ex${i}`,`exampleArt${i}`,`exampleStatus${i}`));
 document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;const el=document.getElementById(b.dataset.target),text=el instanceof HTMLTextAreaElement?el.value:el.innerText;navigator.clipboard.writeText(text).then(()=>{b.textContent='Copié !';setTimeout(()=>b.textContent='Copier le code',1300)}).catch(()=>{b.textContent='Sélectionne le code';});});
+const previewModal=document.getElementById("previewModal"),fullscreenCode=document.getElementById("fullscreenCode");
+function openPreview(editorId,title,opener){const editor=document.getElementById(editorId);if(!editor)return;activePreviewEditor=editorId;previewOpener=opener;document.getElementById("modalTitle").textContent=title;fullscreenCode.value=editor.value;previewModal.hidden=false;previewModal.setAttribute("aria-hidden","false");document.body.classList.add("preview-open");refreshPreview(editor,document.getElementById("fullscreenArt"),document.getElementById("fullscreenStatus"));previewModal.scrollTop=0;document.getElementById("closePreview").focus();}
+function closePreview(){if(previewModal.hidden)return;previewModal.hidden=true;previewModal.setAttribute("aria-hidden","true");document.body.classList.remove("preview-open");activePreviewEditor=null;if(previewOpener&&typeof previewOpener.focus==="function")previewOpener.focus();previewOpener=null;}
+document.addEventListener("click",event=>{const target=event.target.closest(".preview-clickable,.fullscreen-open");if(!target)return;openPreview(target.dataset.editorId,target.dataset.title,target);});
+document.addEventListener("keydown",event=>{if(previewModal.hidden)return;if(event.key==="Escape")closePreview();if((event.key==="Enter"||event.key===" ")&&event.target.classList.contains("preview-clickable")){event.preventDefault();openPreview(event.target.dataset.editorId,event.target.dataset.title,event.target);}});
+document.getElementById("closePreview").addEventListener("click",closePreview);
+previewModal.addEventListener("click",event=>{if(event.target===previewModal)closePreview();});
+fullscreenCode.addEventListener("input",()=>{if(!activePreviewEditor)return;const editor=document.getElementById(activePreviewEditor);editor.value=fullscreenCode.value;editor.dispatchEvent(new Event("input",{bubbles:true}));});
 function showTab(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));document.getElementById('toShowcase').addEventListener('click',()=>showTab('showcase'));
 const squareSetup='import turtle\n\nturtle.bgcolor("#091326")\nt = turtle.Turtle()\nt.speed(3)\nt.pencolor("#62e3d1")';
@@ -304,264 +356,12 @@ const slides=[
 ];let slide=0;
 function drawSlide(n){const paths=['','<path d="M320 130 L420 130"','<path d="M320 130 L420 130 L420 230"','<path d="M320 130 L420 130 L420 230 L320 230"','<path d="M320 130 L420 130 L420 230 L320 230 Z"','<path d="M320 130 L420 130 L420 230 L320 230 Z"','<path d="M320 130 L420 130 L420 230 L320 230 Z"'],filled=n>=5,x=n===0?320:n===1?420:n===2?420:320,y=n===0||n===1?130:n===2||n===3?230:130,rotation=n===2||n===3?90:0;document.getElementById('slideArt').innerHTML='<rect width="650" height="260" fill="#091326"/>'+ (n?`${paths[n]} fill="${filled?'#ffb45f':'none'}" stroke="#62e3d1" stroke-width="5" stroke-linejoin="round"/>`:'')+`<g transform="translate(${x} ${y}) rotate(${rotation})"><path d="M-8 -7 L9 0 L-8 7 Z" fill="#69a7ff" stroke="#edf3ff" stroke-width="1.5"/></g>`;document.getElementById('slideCode').textContent=slides[n].code;document.getElementById('slideCaption').textContent=slides[n].caption;document.getElementById('slideCount').textContent=(n+1)+' / '+slides.length;document.getElementById('slideProgress').style.width=((n+1)/slides.length*100)+'%';document.querySelector('.slide-progress').setAttribute('aria-valuenow',n+1);document.getElementById('prevSlide').disabled=n===0;document.getElementById('nextSlide').disabled=n===slides.length-1;}
 document.getElementById('prevSlide').addEventListener('click',()=>{if(slide>0)drawSlide(--slide)});document.getElementById('nextSlide').addEventListener('click',()=>{if(slide<slides.length-1)drawSlide(++slide)});document.addEventListener('keydown',e=>{if(!document.getElementById('presentation').classList.contains('active'))return;if(e.key==='ArrowRight'&&slide<slides.length-1)drawSlide(++slide);if(e.key==='ArrowLeft'&&slide>0)drawSlide(--slide);});drawSlide(0);
-const advanced=[
-{title:"Voiture sportive",desc:"Une carrosserie profilée, des vitres, des roues détaillées et des phares, dessinés avec Turtle.",code:`import turtle
-
-turtle.setup(700, 500)
-turtle.bgcolor("#091326")
-t = turtle.Turtle()
-t.speed(0)
-t.pensize(3)
-
-# Carrosserie
-t.pencolor("#62e3d1")
-t.fillcolor("#1976d2")
-t.penup()
-t.goto(-210, -55)
-t.pendown()
-t.begin_fill()
-t.goto(-190, 5)
-t.goto(-115, 5)
-t.goto(-65, 65)
-t.goto(45, 65)
-t.goto(105, 5)
-t.goto(165, -5)
-t.goto(180, -30)
-t.goto(180, -55)
-t.goto(-210, -55)
-t.end_fill()
-
-# Vitres
-t.pencolor("#dceaff")
-t.fillcolor("#9cecf1")
-t.penup()
-t.goto(-102, 14)
-t.pendown()
-t.begin_fill()
-t.goto(-58, 52)
-t.goto(-12, 52)
-t.goto(-12, 14)
-t.goto(-102, 14)
-t.end_fill()
-t.penup()
-t.goto(-1, 14)
-t.pendown()
-t.begin_fill()
-t.goto(-1, 52)
-t.goto(38, 52)
-t.goto(78, 14)
-t.goto(-1, 14)
-t.end_fill()
-
-# Roues et moyeux
-t.pencolor("#edf3ff")
-t.fillcolor("#111827")
-t.penup()
-t.goto(-125, -80)
-t.pendown()
-t.begin_fill()
-t.circle(30)
-t.end_fill()
-t.penup()
-t.goto(105, -80)
-t.pendown()
-t.begin_fill()
-t.circle(30)
-t.end_fill()
-t.penup()
-t.goto(-125, -50)
-t.dot(16, "#62e3d1")
-t.goto(105, -50)
-t.dot(16, "#62e3d1")
-
-# Portière, poignée, pare-chocs et phares
-t.pencolor("#dceaff")
-t.pensize(2)
-t.penup()
-t.goto(-4, 8)
-t.pendown()
-t.goto(-4, -48)
-t.goto(70, -48)
-t.goto(70, 8)
-t.penup()
-t.goto(12, -5)
-t.pendown()
-t.goto(35, -5)
-t.pencolor("#ffd479")
-t.pensize(5)
-t.penup()
-t.goto(164, -20)
-t.dot(15, "#ffd479")
-t.goto(-195, -26)
-t.dot(12, "#ff8f8f")
-t.pencolor("#dceaff")
-t.pensize(4)
-t.penup()
-t.goto(155, -57)
-t.pendown()
-t.goto(180, -57)
-t.goto(-210, -57)
-t.hideturtle()
-turtle.done()`},
-{title:"Chien fidèle",desc:"Un chien de profil avec oreilles, museau, collier, pattes, queue et détails du visage.",code:`import turtle
-
-turtle.setup(700, 500)
-turtle.bgcolor("#091326")
-t = turtle.Turtle()
-t.speed(0)
-t.pensize(3)
-
-# Queue
-t.pencolor("#dceaff")
-t.fillcolor("#b87945")
-t.penup()
-t.goto(-125, 20)
-t.pendown()
-t.begin_fill()
-t.goto(-176, 76)
-t.goto(-158, 20)
-t.goto(-126, -3)
-t.end_fill()
-
-# Pattes arrière et avant
-t.pencolor("#dceaff")
-t.fillcolor("#9c6238")
-t.penup()
-t.goto(-112, -15)
-t.pendown()
-t.begin_fill()
-t.goto(-78, -18)
-t.goto(-82, -82)
-t.goto(-116, -82)
-t.goto(-112, -15)
-t.end_fill()
-t.penup()
-t.goto(-48, -18)
-t.pendown()
-t.begin_fill()
-t.goto(-15, -18)
-t.goto(-18, -82)
-t.goto(-52, -82)
-t.goto(-48, -18)
-t.end_fill()
-t.penup()
-t.goto(34, -12)
-t.pendown()
-t.begin_fill()
-t.goto(65, -12)
-t.goto(70, -82)
-t.goto(38, -82)
-t.goto(34, -12)
-t.end_fill()
-t.penup()
-t.goto(76, -10)
-t.pendown()
-t.begin_fill()
-t.goto(103, -8)
-t.goto(108, -82)
-t.goto(78, -82)
-t.goto(76, -10)
-t.end_fill()
-
-# Corps
-t.pencolor("#f2c078")
-t.fillcolor("#d99a58")
-t.penup()
-t.goto(-135, -24)
-t.pendown()
-t.begin_fill()
-t.goto(-140, 18)
-t.goto(-112, 47)
-t.goto(-55, 55)
-t.goto(26, 48)
-t.goto(72, 26)
-t.goto(86, -17)
-t.goto(53, -31)
-t.goto(-105, -34)
-t.goto(-135, -24)
-t.end_fill()
-
-# Poitrail
-t.pencolor("#fff0cf")
-t.fillcolor("#fff0cf")
-t.penup()
-t.goto(40, 30)
-t.pendown()
-t.begin_fill()
-t.goto(71, 23)
-t.goto(81, -20)
-t.goto(48, -29)
-t.goto(29, 5)
-t.goto(40, 30)
-t.end_fill()
-
-# Tête et museau
-t.pencolor("#f2c078")
-t.fillcolor("#d99a58")
-t.penup()
-t.goto(55, 35)
-t.pendown()
-t.begin_fill()
-t.goto(61, 73)
-t.goto(92, 94)
-t.goto(126, 84)
-t.goto(141, 57)
-t.goto(132, 31)
-t.goto(105, 18)
-t.goto(72, 22)
-t.goto(55, 35)
-t.end_fill()
-t.fillcolor("#f4d2a1")
-t.penup()
-t.goto(119, 56)
-t.pendown()
-t.begin_fill()
-t.goto(153, 55)
-t.goto(168, 42)
-t.goto(158, 27)
-t.goto(130, 31)
-t.goto(119, 56)
-t.end_fill()
-
-# Oreille, collier et visage
-t.pencolor("#8a4f30")
-t.fillcolor("#8a4f30")
-t.penup()
-t.goto(73, 76)
-t.pendown()
-t.begin_fill()
-t.goto(77, 122)
-t.goto(108, 89)
-t.goto(100, 72)
-t.goto(73, 76)
-t.end_fill()
-t.pencolor("#ff6b7a")
-t.fillcolor("#ff6b7a")
-t.penup()
-t.goto(46, 34)
-t.pendown()
-t.begin_fill()
-t.goto(57, 34)
-t.goto(64, 5)
-t.goto(52, 2)
-t.goto(46, 34)
-t.end_fill()
-t.pencolor("#091326")
-t.penup()
-t.goto(123, 69)
-t.dot(9, "#091326")
-t.goto(163, 46)
-t.dot(11, "#091326")
-t.pensize(2)
-t.goto(145, 30)
-t.pendown()
-t.goto(132, 23)
-t.goto(119, 27)
-t.hideturtle()
-turtle.done()`}
-];
-document.getElementById('advancedGrid').innerHTML=advanced.map((item,i)=>`<article class="advanced-card"><div class="category">Dessin avancé ${i+1}</div><h3>${item.title}</h3><p class="muted">${item.desc}</p><div class="visual"><svg id="advancedArt${i}" viewBox="0 0 520 320" role="img" aria-label="Aperçu modifiable de ${item.title}"></svg></div><textarea class="code-editor" id="advancedCode${i}" spellcheck="false" aria-label="Code Python du dessin ${item.title}">${escapeHtml(item.code)}</textarea><p class="preview-status" id="advancedStatus${i}" aria-live="polite"></p><div class="copyrow"><button class="copy" data-target="advancedCode${i}">Copier le code</button></div></article>`).join('');
-advanced.forEach((item,i)=>attachLivePreview(`advancedCode${i}`,`advancedArt${i}`,`advancedStatus${i}`));
+const advancedGrid=document.getElementById("advancedGrid"),repositoryStatus=document.getElementById("repositoryStatus");
+let repositoryDrawingCount=0;
+function addRepositoryDrawing(filename,source){const id=`repositoryDrawing${++repositoryDrawingCount}`,title=filename.replace(/\.py$/i,"")||"Dessin du dépôt";advancedGrid.insertAdjacentHTML("beforeend",`<article class="advanced-card"><div class="category">Dessin du dépôt</div><h3>${escapeHtml(title)}</h3><p class="muted">Fichier chargé depuis le dépôt GitHub. Tu peux modifier le code ici pour tester le dessin; ces changements restent dans ton navigateur.</p><div class="visual preview-clickable" data-editor-id="${id}Code" data-title="${escapeHtml(title)}" tabindex="0" role="button" aria-label="Agrandir ${escapeHtml(title)} et son code"><svg id="${id}Art" viewBox="0 0 520 320" role="img" aria-label="Aperçu modifiable de ${escapeHtml(title)}"></svg></div><button class="fullscreen-open" type="button" data-editor-id="${id}Code" data-title="${escapeHtml(title)}">Plein écran : dessin + code</button><textarea class="code-editor" id="${id}Code" spellcheck="false" aria-label="Code Python de ${escapeHtml(title)}">${escapeHtml(source)}</textarea><p class="preview-status" id="${id}Status" aria-live="polite"></p><div class="copyrow"><button class="copy" data-target="${id}Code">Copier le code</button></div></article>`);attachLivePreview(`${id}Code`,`${id}Art`,`${id}Status`);}
+function getDrawingRepository(){const configured=document.querySelector('meta[name="drawing-repository"]').content.trim(),branch=document.querySelector('meta[name="drawing-branch"]').content.trim();if(configured){const parts=configured.split("/");if(parts.length!==2||!parts[0]||!parts[1])throw new Error("La configuration drawing-repository doit être au format owner/repository.");return{owner:parts[0],name:parts[1],branch};}const host=location.hostname.toLowerCase();if(!host.endsWith(".github.io"))return null;const owner=host.slice(0,-".github.io".length),segments=location.pathname.split("/").filter(Boolean),firstSegment=segments[0],isPageFile=firstSegment&&/\.html?$/i.test(firstSegment),name=!firstSegment||isPageFile?`${owner}.github.io`:firstSegment;return{owner,name,branch};}
+async function loadRepositoryDrawings(){repositoryStatus.classList.remove("error");const repository=getDrawingRepository();if(!repository){repositoryStatus.textContent="Dépôt GitHub non détecté. Héberge ce site sur GitHub Pages ou configure la balise drawing-repository.";repositoryStatus.classList.add("error");return;}const ref=repository.branch?`?ref=${encodeURIComponent(repository.branch)}`:"",apiUrl=`https://api.github.com/repos/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.name)}/contents/drawings${ref}`,listingResponse=await fetch(apiUrl,{headers:{Accept:"application/vnd.github+json"}});if(!listingResponse.ok){const detail=listingResponse.status===403||listingResponse.status===429?" La limite de requêtes GitHub peut avoir été atteinte.":"";throw new Error(`Impossible de lire ${repository.owner}/${repository.name}/drawings (HTTP ${listingResponse.status}).${detail}`);}const listing=await listingResponse.json();if(!Array.isArray(listing))throw new Error("GitHub n'a pas renvoyé la liste attendue pour drawings/.");const pythonFiles=listing.filter(file=>file.type==="file"&&/\.py$/i.test(file.name));if(!pythonFiles.length){repositoryStatus.textContent="Aucun dessin trouvé. Ajoute des fichiers .py directement dans le dossier drawings/ du dépôt.";return;}let skipped=0;for(const file of pythonFiles){if(file.size>200000){skipped++;continue;}if(!file.download_url)throw new Error(`Lien de téléchargement manquant pour ${file.name}.`);const sourceResponse=await fetch(file.download_url);if(!sourceResponse.ok)throw new Error(`Impossible de télécharger ${file.name} (HTTP ${sourceResponse.status}).`);const source=(await sourceResponse.text()).replace(/^\uFEFF/,"");addRepositoryDrawing(file.name,source);}if(!repositoryDrawingCount&&skipped){repositoryStatus.textContent="Les dessins trouvés dépassent tous la limite de 200 Ko.";repositoryStatus.classList.add("error");return;}repositoryStatus.textContent=`${repositoryDrawingCount} dessin${repositoryDrawingCount===1?"":"s"} chargé${repositoryDrawingCount===1?"":"s"} depuis ${repository.owner}/${repository.name}/drawings.${skipped?` ${skipped} fichier${skipped===1?"":"s"} de plus de 200 Ko ignoré${skipped===1?"":"s"}.`:""}`;}
+loadRepositoryDrawings().catch(error=>{console.error("Chargement des dessins GitHub impossible.",error);repositoryStatus.textContent=`Chargement des dessins impossible : ${error.message}`;repositoryStatus.classList.add("error");});
 </script>
 </body>
 </html>
