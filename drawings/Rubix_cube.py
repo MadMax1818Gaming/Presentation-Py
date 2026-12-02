@@ -34,15 +34,30 @@ STICKERS_U = [
     ["L", "U", "U"],
     ["B", "D", "R"],
 ]
+STICKERS_D = [
+    ["D", "F", "L"],
+    ["R", "D", "B"],
+    ["U", "L", "D"],
+]
 STICKERS_F = [
     ["F", "U", "L"],
     ["R", "F", "B"],
     ["D", "F", "U"],
 ]
+STICKERS_B = [
+    ["B", "L", "U"],
+    ["D", "B", "F"],
+    ["R", "U", "B"],
+]
 STICKERS_R = [
     ["R", "B", "U"],
     ["F", "R", "D"],
     ["L", "U", "R"],
+]
+STICKERS_L = [
+    ["L", "D", "B"],
+    ["U", "L", "F"],
+    ["B", "R", "L"],
 ]
 
 
@@ -114,8 +129,8 @@ def shade_rgb(rgb, normal, is_plastic=False):
     dot = nx * LIGHT_DIR[0] + ny * LIGHT_DIR[1] + nz * LIGHT_DIR[2]
     intensity = max(0.0, dot)
 
-    ambient = 0.52 if not is_plastic else 0.35
-    diffuse = 0.48 if not is_plastic else 0.65
+    ambient = 0.56 if not is_plastic else 0.35
+    diffuse = 0.44 if not is_plastic else 0.65
     brightness = ambient + diffuse * intensity
     if brightness > 1.08:
         brightness = 1.08
@@ -180,23 +195,6 @@ def sort_by_depth_desc(items):
 
 
 def draw_rubiks_cube():
-    # Soft layered drop shadow beneath the floating cube
-    for i in range(10, 0, -1):
-        rx = 165 + i * 7
-        ry = 58 + i * 3
-        shade = 18 - i
-        col = to_hex(shade, shade, shade + 2)
-        t.penup()
-        t.pencolor(col)
-        t.fillcolor(col)
-        t.goto(10 + rx, -275)
-        t.pendown()
-        t.begin_fill()
-        for step in range(48):
-            theta = 2 * math.pi * step / 48
-            t.goto(10 + rx * math.cos(theta), -275 + ry * math.sin(theta))
-        t.end_fill()
-
     cubies = []
     step_size = 1.02
     half_c = 0.485
@@ -223,7 +221,7 @@ def draw_rubiks_cube():
         cubie_faces = []
         for fname, normal, u_ax, v_ax in face_defs:
             r_norm = rotate_3d(normal[0], normal[1], normal[2])
-            if r_norm[2] < 0.18:
+            if r_norm[2] < 0.25:
                 fc = (
                     cx + normal[0] * half_c,
                     cy + normal[1] * half_c,
@@ -268,16 +266,25 @@ def draw_rubiks_cube():
                 1.2,
             )
 
-            if has_sticker and (fname == "U" or fname == "F" or fname == "R"):
+            if has_sticker:
                 if fname == "U":
                     row, col = 1 - iz, ix + 1
                     code = STICKERS_U[row][col]
+                elif fname == "D":
+                    row, col = iz + 1, ix + 1
+                    code = STICKERS_D[row][col]
                 elif fname == "F":
                     row, col = 1 - iy, ix + 1
                     code = STICKERS_F[row][col]
-                else:
+                elif fname == "B":
+                    row, col = 1 - iy, 1 - ix
+                    code = STICKERS_B[row][col]
+                elif fname == "R":
                     row, col = 1 - iy, iz + 1
                     code = STICKERS_R[row][col]
+                else:
+                    row, col = 1 - iy, 1 - iz
+                    code = STICKERS_L[row][col]
 
                 base_rgb = get_rgb(code)
                 sc = (
@@ -297,7 +304,7 @@ def draw_rubiks_cube():
                 g_hex = to_hex(g_rgb[0], g_rgb[1], g_rgb[2])
                 draw_poly(sticker_2d, s_hex, g_hex, 1.3)
 
-                if fname == "U" or fname == "F":
+                if fname == "U" or fname == "F" or fname == "R":
                     sheen_c = (
                         sc[0] - u_ax[0] * 0.08 + v_ax[0] * 0.08,
                         sc[1] - u_ax[1] * 0.08 + v_ax[1] * 0.08,
