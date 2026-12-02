@@ -379,7 +379,43 @@ function executePreviewBlock(lines,start,end,indent,environment,state){
 function rewritePreviewAssignments(lines){for(const line of lines){if(!line.text)continue;const returned=line.text.match(/^return(?:\s+(.+))?$/);if(returned){line.text=`__preview_return__(${returned[1]||""})`;continue;}const indexed=line.text.match(/^([A-Za-z_]\w*)\s*\[(.+)\]\s*=(?!=)\s*(.+)$/);if(indexed){line.text=`__preview_index_assign__(${indexed[1]}, ${indexed[2]}, ${indexed[3]})`;continue;}const multiple=line.text.match(/^((?:[A-Za-z_]\w*\s*,\s*)+[A-Za-z_]\w*)\s*=(?!=)\s*(.+)$/);if(multiple){const names=multiple[1].split(",").map(name=>`"${name.trim()}"`).join(",");line.text=`__preview_assign_tuple__([${names}], (${multiple[2]}))`;}}}
 const executePreviewBlockBase=executePreviewBlock;
 executePreviewBlock=function(lines,start,end,indent,environment,state){if(!lines.previewAssignmentsRewritten){rewritePreviewAssignments(lines);lines.previewAssignmentsRewritten=true;}return executePreviewBlockBase(lines,start,end,indent,environment,state);};
-function interpretTurtle(source){const lines=[];let pendingIndex=null,bracketDepth=0;source.split(/\r?\n/).forEach((raw,index)=>{const uncommented=stripPreviewComment(raw),line={indent:(uncommented.match(/^[ \t]*/)[0].replaceAll("\t","    ")).length,text:uncommented.trim(),line:index+1};if(pendingIndex===null){lines.push(line);bracketDepth=previewBracketDelta(uncommented);if(bracketDepth>0)pendingIndex=lines.length-1;}else{lines[pendingIndex].text+=line.text?` ${line.text}`:"";lines.push({...line,text:""});bracketDepth+=previewBracketDelta(uncommented);if(bracketDepth<=0)pendingIndex=null;}});const environment=createPreviewEnvironment(),state={x:0,y:0,heading:0,penDown:true,penColor:"#000000",fillColor:"#000000",background:"#ffffff",penWidth:1,fillActive:false,currentPath:[[0,0]],shapes:[],commands:0,steps:0,callDepth:0,tick(){if(++this.steps>180000)throw new PreviewError("Aperçu limité pour éviter une boucle trop longue.");},position(){return[this.x,this.y];},flushPath(fill="none",closed=false){if(this.currentPath.length>1)this.shapes.push({type:"path",points:this.currentPath,stroke:this.penColor,fill,width:this.penWidth,closed});this.currentPath=this.penDown?[this.position()]:[];},moveTo(nx,ny){if(!Number.isFinite(nx)||!Number.isFinite(ny))throw new PreviewError("Coordonnée non finie.");this.x=nx;this.y=ny;if(this.penDown)this.currentPath.push(this.position());else this.currentPath=[this.position()];}};const first=nextPreviewLine(lines,0,lines.length);if(first<lines.length&&lines[first].indent!==0)throw new PreviewError(`Le code doit commencer sans indentation (ligne ${lines[first].line}).`);executePreviewBlock(lines,first,lines.length,0,environment,state);state.flushPath();return{shapes:state.shapes,background:state.background,commands:state.commands};}
+function interpretTurtle(source){
+ const lines=[];
+ let pendingIndex=null,bracketDepth=0;
+ source.split(/\r?\n/).forEach((raw,index)=>{
+  const uncommented=stripPreviewComment(raw),line={indent:(uncommented.match(/^[ \t]*/)[0].replaceAll("\t","    ")).length,text:uncommented.trim(),line:index+1};
+  if(pendingIndex===null){
+   lines.push(line);
+   bracketDepth=previewBracketDelta(uncommented);
+   if(bracketDepth>0)pendingIndex=lines.length-1;
+  }else{
+   lines[pendingIndex].text+=line.text?` ${line.text}`:"";
+   lines.push({...line,text:""});
+   bracketDepth+=previewBracketDelta(uncommented);
+   if(bracketDepth<=0)pendingIndex=null;
+  }
+ });
+ const environment=createPreviewEnvironment(),state={
+  x:0,y:0,heading:0,penDown:true,penColor:"#000000",fillColor:"#000000",background:"#ffffff",penWidth:1,fillActive:false,currentPath:[[0,0]],shapes:[],commands:0,steps:0,callDepth:0,
+  tick(){if(++this.steps>180000)throw new PreviewError("Aperçu limité pour éviter une boucle trop longue.");},
+  position(){return[this.x,this.y];},
+  flushPath(fill="none",closed=false){
+   if(this.currentPath.length>1)this.shapes.push({type:"path",points:this.currentPath,stroke:this.penDown?this.penColor:"none",fill,width:this.penWidth,closed});
+   this.currentPath=[this.position()];
+  },
+  moveTo(nx,ny){
+   if(!Number.isFinite(nx)||!Number.isFinite(ny))throw new PreviewError("Coordonnée non finie.");
+   this.x=nx;this.y=ny;
+   if(this.penDown||this.fillActive)this.currentPath.push(this.position());
+   else this.currentPath=[this.position()];
+  }
+ };
+ const first=nextPreviewLine(lines,0,lines.length);
+ if(first<lines.length&&lines[first].indent!==0)throw new PreviewError(`Le code doit commencer sans indentation (ligne ${lines[first].line}).`);
+ executePreviewBlock(lines,first,lines.length,0,environment,state);
+ state.flushPath();
+ return{shapes:state.shapes,background:state.background,commands:state.commands};
+}
 function renderTurtlePreview(source,svg){const drawing=interpretTurtle(source),width=520,height=320,padding=20,xs=[],ys=[];for(const shape of drawing.shapes){if(shape.type==="path"){for(const point of shape.points){xs.push(point[0]);ys.push(point[1]);}}else{xs.push(shape.x-shape.radius,shape.x+shape.radius);ys.push(shape.y-shape.radius,shape.y+shape.radius);}}if(!xs.length){xs.push(-1,1);ys.push(-1,1);}const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min(1.2,(width-padding*2)/(maxX-minX||1),(height-padding*2)/(maxY-minY||1)),originX=(width-(maxX-minX)*scale)/2,originY=(height-(maxY-minY)*scale)/2,mapX=value=>originX+(value-minX)*scale,mapY=value=>height-originY-(value-minY)*scale,ns="http://www.w3.org/2000/svg";while(svg.firstChild)svg.removeChild(svg.firstChild);const bg=document.createElementNS(ns,"rect");bg.setAttribute("width",width);bg.setAttribute("height",height);bg.setAttribute("fill",drawing.background);svg.appendChild(bg);svg.setAttribute("viewBox",`0 0 ${width} ${height}`);for(const shape of drawing.shapes){const element=document.createElementNS(ns,shape.type);if(shape.type==="path"){const d=shape.points.map((point,index)=>`${index?"L":"M"}${mapX(point[0]).toFixed(2)} ${mapY(point[1]).toFixed(2)}`).join(" ")+(shape.closed?" Z":"");element.setAttribute("d",d);element.setAttribute("fill",shape.fill);element.setAttribute("stroke",shape.stroke);element.setAttribute("stroke-width",(shape.width*scale).toFixed(2));element.setAttribute("stroke-linejoin","round");element.setAttribute("stroke-linecap","round");}else{element.setAttribute("cx",mapX(shape.x).toFixed(2));element.setAttribute("cy",mapY(shape.y).toFixed(2));element.setAttribute("r",(shape.radius*scale).toFixed(2));element.setAttribute("fill",shape.fill);element.setAttribute("stroke",shape.stroke);element.setAttribute("stroke-width",(shape.width*scale).toFixed(2));}svg.appendChild(element);}return drawing.commands;}
 function refreshPreview(editor,svg,status){try{const commands=renderTurtlePreview(editor.value,svg);status.textContent=`Aperçu actualisé (${commands} instructions).`;status.classList.remove("error");}catch(error){if(!(error instanceof PreviewError))throw error;status.textContent=`Aperçu non actualisé : ${error.message}`;status.classList.add("error");}}
 let activePreviewEditor=null,previewOpener=null;
