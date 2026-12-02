@@ -62,10 +62,19 @@ def get_rgb(code):
     return PALETTE_CORE
 
 
+def clamp_byte(val):
+    v = int(val)
+    if v < 0:
+        return 0
+    if v > 255:
+        return 255
+    return v
+
+
 def to_hex(r, g, b):
-    r_i = max(0, min(255, int(r)))
-    g_i = max(0, min(255, int(g)))
-    b_i = max(0, min(255, int(b)))
+    r_i = clamp_byte(r)
+    g_i = clamp_byte(g)
+    b_i = clamp_byte(b)
     digits = "0123456789abcdef"
     return (
         "#"
@@ -157,7 +166,6 @@ def make_rounded_sticker_pts(center_3d, u_axis, v_axis, half_size, radius, steps
 
 
 def sort_by_depth_desc(items):
-    # Selection sort avoiding lambdas or key functions
     arr = list(items)
     n = len(arr)
     for i in range(n):
