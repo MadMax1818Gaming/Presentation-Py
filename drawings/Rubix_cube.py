@@ -1,73 +1,92 @@
 import math
 import turtle
 
-# --- Screen Setup ---
 screen = turtle.Screen()
-screen.setup(width=850, height=850)
+screen.setup(850, 850)
 screen.bgcolor("#121316")
-screen.title("Realistic 3D Rubik's Cube - Turtle & Math")
+screen.title("Realistic 3D Rubik's Cube")
 screen.tracer(0)
 
 t = turtle.Turtle()
 t.hideturtle()
 t.speed(0)
 
-# --- 3D Projection & Lighting Constants ---
-FOV = 650  # Field of view for perspective projection
-CAMERA_DIST = 7.5  # Distance from camera to cube center
-ANGLE_X = math.radians(28)  # Tilt downward
-ANGLE_Y = math.radians(-38)  # Rotate horizontally
-ANGLE_Z = math.radians(8)  # Slight dynamic roll
+FOV = 650
+CAMERA_DIST = 7.5
+ANGLE_X = math.radians(28)
+ANGLE_Y = math.radians(-38)
+ANGLE_Z = math.radians(8)
 
-# Directional light vector (top-front-left)
-LIGHT_DIR = (0.45, 0.75, -0.48)
-L_MAG = math.sqrt(sum(c * c for c in LIGHT_DIR))
-LIGHT_DIR = tuple(c / L_MAG for c in LIGHT_DIR)
+RAW_LIGHT = (0.45, 0.75, -0.48)
+L_MAG = math.sqrt(sum(c * c for c in RAW_LIGHT))
+LIGHT_DIR = (RAW_LIGHT[0] / L_MAG, RAW_LIGHT[1] / L_MAG, RAW_LIGHT[2] / L_MAG)
 
-# Realistic Sticker Base Colors (RGB tuples)
-PALETTE = {
-    "U": (245, 245, 242),  # White (Top)
-    "D": (255, 213, 0),  # Yellow (Bottom)
-    "F": (196, 30, 58),  # Red (Front)
-    "B": (255, 88, 0),  # Orange (Back)
-    "L": (0, 158, 96),  # Green (Left)
-    "R": (0, 81, 186),  # Blue (Right)
-    "CORE": (22, 23, 26),  # Matte black ABS plastic body
-}
+PALETTE_U = (245, 245, 242)
+PALETTE_D = (255, 213, 0)
+PALETTE_F = (196, 30, 58)
+PALETTE_B = (255, 88, 0)
+PALETTE_L = (0, 158, 96)
+PALETTE_R = (0, 81, 186)
+PALETTE_CORE = (22, 23, 26)
 
-# Scrambled pattern for visual interest (3x3 per visible face)
-STICKER_COLORS = {
-    "U": [
-        ["U", "R", "F"],
-        ["L", "U", "U"],
-        ["B", "D", "R"],
-    ],  # Top (+Y)
-    "F": [
-        ["F", "U", "L"],
-        ["R", "F", "B"],
-        ["D", "F", "U"],
-    ],  # Front (-Z)
-    "R": [
-        ["R", "B", "U"],
-        ["F", "R", "D"],
-        ["L", "U", "R"],
-    ],  # Right (+X)
-}
+STICKERS_U = [
+    ["U", "R", "F"],
+    ["L", "U", "U"],
+    ["B", "D", "R"],
+]
+STICKERS_F = [
+    ["F", "U", "L"],
+    ["R", "F", "B"],
+    ["D", "F", "U"],
+]
+STICKERS_R = [
+    ["R", "B", "U"],
+    ["F", "R", "D"],
+    ["L", "U", "R"],
+]
+
+
+def get_rgb(code):
+    if code == "U":
+        return PALETTE_U
+    elif code == "D":
+        return PALETTE_D
+    elif code == "F":
+        return PALETTE_F
+    elif code == "B":
+        return PALETTE_B
+    elif code == "L":
+        return PALETTE_L
+    elif code == "R":
+        return PALETTE_R
+    return PALETTE_CORE
+
+
+def to_hex(r, g, b):
+    r_i = max(0, min(255, int(r)))
+    g_i = max(0, min(255, int(g)))
+    b_i = max(0, min(255, int(b)))
+    digits = "0123456789abcdef"
+    return (
+        "#"
+        + digits[r_i // 16]
+        + digits[r_i % 16]
+        + digits[g_i // 16]
+        + digits[g_i % 16]
+        + digits[b_i // 16]
+        + digits[b_i % 16]
+    )
 
 
 def rotate_3d(x, y, z):
-    """Apply 3D Euler rotation matrices (X, Y, Z) to a point or normal."""
-    # Rotate around X
     y1 = y * math.cos(ANGLE_X) - z * math.sin(ANGLE_X)
     z1 = y * math.sin(ANGLE_X) + z * math.cos(ANGLE_X)
     x1 = x
 
-    # Rotate around Y
     x2 = x1 * math.cos(ANGLE_Y) + z1 * math.sin(ANGLE_Y)
     z2 = -x1 * math.sin(ANGLE_Y) + z1 * math.cos(ANGLE_Y)
     y2 = y1
 
-    # Rotate around Z
     x3 = x2 * math.cos(ANGLE_Z) - y2 * math.sin(ANGLE_Z)
     y3 = x2 * math.sin(ANGLE_Z) + y2 * math.cos(ANGLE_Z)
     z3 = z2
@@ -76,45 +95,38 @@ def rotate_3d(x, y, z):
 
 
 def project(x, y, z):
-    """Project 3D coordinates onto 2D screen with perspective."""
     rx, ry, rz = rotate_3d(x, y, z)
     factor = FOV / (CAMERA_DIST + rz)
     return rx * factor, ry * factor, rz
 
 
-def shade_color(rgb, normal, is_plastic=False):
-    """Calculate realistic directional lighting & ambient occlusion."""
-    nx, ny, nz = rotate_3d(*normal)
-    # Dot product between rotated surface normal and light vector
+def shade_rgb(rgb, normal, is_plastic=False):
+    nx, ny, nz = rotate_3d(normal[0], normal[1], normal[2])
     dot = nx * LIGHT_DIR[0] + ny * LIGHT_DIR[1] + nz * LIGHT_DIR[2]
     intensity = max(0.0, dot)
 
     ambient = 0.52 if not is_plastic else 0.35
     diffuse = 0.48 if not is_plastic else 0.65
-    brightness = min(1.08, ambient + diffuse * intensity)
+    brightness = ambient + diffuse * intensity
+    if brightness > 1.08:
+        brightness = 1.08
 
-    r = min(255, int(rgb[0] * brightness))
-    g = min(255, int(rgb[1] * brightness))
-    b = min(255, int(rgb[2] * brightness))
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-
-def blend_with_white(hex_col, amount=0.35):
-    """Lighten a hex color for glossy sticker edge highlights."""
-    r = int(hex_col[1:3], 16)
-    g = int(hex_col[3:5], 16)
-    b = int(hex_col[5:7], 16)
-    r = int(r + (255 - r) * amount)
-    g = int(g + (255 - g) * amount)
-    b = int(b + (255 - b) * amount)
-    return f"#{r:02x}{g:02x}{b:02x}"
+    return (rgb[0] * brightness, rgb[1] * brightness, rgb[2] * brightness)
 
 
-def draw_poly(pts_2d, fill_col, border_col=None, pen_size=1):
-    """Draw a filled 2D polygon from projected vertices."""
+def lighten_rgb(rgb, amount=0.32):
+    return (
+        rgb[0] + (255 - rgb[0]) * amount,
+        rgb[1] + (255 - rgb[1]) * amount,
+        rgb[2] + (255 - rgb[2]) * amount,
+    )
+
+
+def draw_poly(pts_2d, fill_col, border_col="", pen_size=1):
     t.penup()
     t.goto(pts_2d[0][0], pts_2d[0][1])
-    t.color(border_col if border_col else fill_col, fill_col)
+    t.pencolor(border_col if border_col != "" else fill_col)
+    t.fillcolor(fill_col)
     t.pensize(pen_size)
     t.pendown()
     t.begin_fill()
@@ -124,10 +136,8 @@ def draw_poly(pts_2d, fill_col, border_col=None, pen_size=1):
     t.end_fill()
 
 
-def make_rounded_sticker_pts(center_3d, u_axis, v_axis, half_size, radius, steps=4):
-    """Generate 3D perimeter points for a square sticker with rounded corners."""
+def make_rounded_sticker_pts(center_3d, u_axis, v_axis, half_size, radius, steps=3):
     pts = []
-    # Four corner centers
     corners = [
         (half_size - radius, half_size - radius, 0, 90),
         (-half_size + radius, half_size - radius, 90, 180),
@@ -146,130 +156,158 @@ def make_rounded_sticker_pts(center_3d, u_axis, v_axis, half_size, radius, steps
     return pts
 
 
+def sort_by_depth_desc(items):
+    # Selection sort avoiding lambdas or key functions
+    arr = list(items)
+    n = len(arr)
+    for i in range(n):
+        max_idx = i
+        for j in range(i + 1, n):
+            if arr[j][0] > arr[max_idx][0]:
+                max_idx = j
+        temp = arr[i]
+        arr[i] = arr[max_idx]
+        arr[max_idx] = temp
+    return arr
+
+
 def draw_rubiks_cube():
-    # 1. Soft drop shadow beneath the floating cube
-    for i in range(12, 0, -1):
+    # Soft layered drop shadow beneath the floating cube
+    for i in range(10, 0, -1):
         rx = 165 + i * 7
         ry = 58 + i * 3
         shade = 18 - i
-        col = f"#{shade:02x}{shade:02x}{shade + 2:02x}"
+        col = to_hex(shade, shade, shade + 2)
         t.penup()
-        t.color(col, col)
-        t.goto(10, -275 - ry)
+        t.pencolor(col)
+        t.fillcolor(col)
+        t.goto(10 + rx, -275)
         t.pendown()
         t.begin_fill()
-        for step in range(60):
-            theta = 2 * math.pi * step / 60
+        for step in range(48):
+            theta = 2 * math.pi * step / 48
             t.goto(10 + rx * math.cos(theta), -275 + ry * math.sin(theta))
         t.end_fill()
 
-    # 2. Build all 27 cubies (3x3x3 grid from -1 to +1)
     cubies = []
-    step_size = 1.02  # Slight gap between cubies for realistic seam lines
-    half_c = 0.485  # Half-width of each individual plastic cubie
+    step_size = 1.02
+    half_c = 0.485
 
     for ix in (-1, 0, 1):
         for iy in (-1, 0, 1):
             for iz in (-1, 0, 1):
                 cx, cy, cz = ix * step_size, iy * step_size, iz * step_size
-                _, _, depth = project(cx, cy, cz)
+                px, py, depth = project(cx, cy, cz)
                 cubies.append((depth, ix, iy, iz, cx, cy, cz))
 
-    # Painter's Algorithm: draw furthest cubies first, closest cubies last
-    cubies.sort(key=lambda item: item[0], reverse=True)
+    cubies = sort_by_depth_desc(cubies)
 
-    # Face definitions: (name, normal, u_axis, v_axis, condition_fn)
-    faces = [
-        ("U", (0, 1, 0), (1, 0, 0), (0, 0, 1), lambda ix, iy, iz: iy == 1),
-        ("D", (0, -1, 0), (1, 0, 0), (0, 0, -1), lambda ix, iy, iz: iy == -1),
-        ("F", (0, 0, -1), (1, 0, 0), (0, 1, 0), lambda ix, iy, iz: iz == -1),
-        ("B", (0, 0, 1), (-1, 0, 0), (0, 1, 0), lambda ix, iy, iz: iz == 1),
-        ("R", (1, 0, 0), (0, 0, 1), (0, 1, 0), lambda ix, iy, iz: ix == 1),
-        ("L", (-1, 0, 0), (0, 0, -1), (0, 1, 0), lambda ix, iy, iz: ix == -1),
+    face_defs = [
+        ("U", (0, 1, 0), (1, 0, 0), (0, 0, 1)),
+        ("D", (0, -1, 0), (1, 0, 0), (0, 0, -1)),
+        ("F", (0, 0, -1), (1, 0, 0), (0, 1, 0)),
+        ("B", (0, 0, 1), (-1, 0, 0), (0, 1, 0)),
+        ("R", (1, 0, 0), (0, 0, 1), (0, 1, 0)),
+        ("L", (-1, 0, 0), (0, 0, -1), (0, 1, 0)),
     ]
 
-    for _, ix, iy, iz, cx, cy, cz in cubies:
-        # Collect visible faces of this individual cubie sorted back-to-front
+    for depth, ix, iy, iz, cx, cy, cz in cubies:
         cubie_faces = []
-        for fname, normal, u_ax, v_ax, is_outer in faces:
-            r_norm = rotate_3d(*normal)
-            # Back-face culling: skip faces pointing away from camera (-Z is toward viewer)
-            face_center = (
-                cx + normal[0] * half_c,
-                cy + normal[1] * half_c,
-                cz + normal[2] * half_c,
-            )
-            _, _, fz = project(*face_center)
+        for fname, normal, u_ax, v_ax in face_defs:
+            r_norm = rotate_3d(normal[0], normal[1], normal[2])
             if r_norm[2] < 0.18:
-                cubie_faces.append(
-                    (fz, fname, normal, u_ax, v_ax, is_outer(ix, iy, iz))
+                fc = (
+                    cx + normal[0] * half_c,
+                    cy + normal[1] * half_c,
+                    cz + normal[2] * half_c,
                 )
+                fx, fy, fz = project(fc[0], fc[1], fc[2])
+                is_outer = False
+                if fname == "U" and iy == 1:
+                    is_outer = True
+                elif fname == "D" and iy == -1:
+                    is_outer = True
+                elif fname == "F" and iz == -1:
+                    is_outer = True
+                elif fname == "B" and iz == 1:
+                    is_outer = True
+                elif fname == "R" and ix == 1:
+                    is_outer = True
+                elif fname == "L" and ix == -1:
+                    is_outer = True
+                cubie_faces.append((fz, fname, normal, u_ax, v_ax, is_outer))
 
-        cubie_faces.sort(key=lambda f: f[0], reverse=True)
+        cubie_faces = sort_by_depth_desc(cubie_faces)
 
-        for _, fname, normal, u_ax, v_ax, has_sticker in cubie_faces:
-            # Draw black ABS plastic cubie face with beveled edge highlight
+        for fz, fname, normal, u_ax, v_ax, has_sticker in cubie_faces:
             fc = (
                 cx + normal[0] * half_c,
                 cy + normal[1] * half_c,
                 cz + normal[2] * half_c,
             )
-            plastic_pts_3d = make_rounded_sticker_pts(
-                fc, u_ax, v_ax, half_c, radius=0.05, steps=3
+            plastic_3d = make_rounded_sticker_pts(fc, u_ax, v_ax, half_c, 0.05, 2)
+            plastic_2d = []
+            for p in plastic_3d:
+                px, py, pz = project(p[0], p[1], p[2])
+                plastic_2d.append((px, py))
+
+            p_rgb = shade_rgb(PALETTE_CORE, normal, True)
+            e_rgb = lighten_rgb(p_rgb, 0.16)
+            draw_poly(
+                plastic_2d,
+                to_hex(p_rgb[0], p_rgb[1], p_rgb[2]),
+                to_hex(e_rgb[0], e_rgb[1], e_rgb[2]),
+                1.2,
             )
-            plastic_pts_2d = [(px, py) for px, py, _ in (project(*p) for p in plastic_pts_3d)]
 
-            plastic_col = shade_color(PALETTE["CORE"], normal, is_plastic=True)
-            edge_col = blend_with_white(plastic_col, 0.16)
-            draw_poly(plastic_pts_2d, plastic_col, edge_col, pen_size=1.2)
-
-            # Draw vinyl sticker on exterior faces
-            if has_sticker and fname in STICKER_COLORS:
-                # Map (ix, iy, iz) to 3x3 sticker grid indices
+            if has_sticker and (fname == "U" or fname == "F" or fname == "R"):
                 if fname == "U":
                     row, col = 1 - iz, ix + 1
+                    code = STICKERS_U[row][col]
                 elif fname == "F":
                     row, col = 1 - iy, ix + 1
-                elif fname == "R":
+                    code = STICKERS_F[row][col]
+                else:
                     row, col = 1 - iy, iz + 1
+                    code = STICKERS_R[row][col]
 
-                color_key = STICKER_COLORS[fname][row][col]
-                base_rgb = PALETTE[color_key]
-
-                # Slightly offset sticker outward from plastic surface
+                base_rgb = get_rgb(code)
                 sc = (
                     fc[0] + normal[0] * 0.008,
                     fc[1] + normal[1] * 0.008,
                     fc[2] + normal[2] * 0.008,
                 )
-                sticker_3d = make_rounded_sticker_pts(
-                    sc, u_ax, v_ax, half_size=0.415, radius=0.065, steps=4
-                )
-                sticker_2d = [(px, py) for px, py, _ in (project(*p) for p in sticker_3d)]
+                sticker_3d = make_rounded_sticker_pts(sc, u_ax, v_ax, 0.415, 0.065, 3)
+                sticker_2d = []
+                for p in sticker_3d:
+                    px, py, pz = project(p[0], p[1], p[2])
+                    sticker_2d.append((px, py))
 
-                fill_hex = shade_color(base_rgb, normal)
-                gloss_border = blend_with_white(fill_hex, 0.32)
-                draw_poly(sticker_2d, fill_hex, gloss_border, pen_size=1.3)
+                s_rgb = shade_rgb(base_rgb, normal, False)
+                g_rgb = lighten_rgb(s_rgb, 0.32)
+                s_hex = to_hex(s_rgb[0], s_rgb[1], s_rgb[2])
+                g_hex = to_hex(g_rgb[0], g_rgb[1], g_rgb[2])
+                draw_poly(sticker_2d, s_hex, g_hex, 1.3)
 
-                # Subtle diagonal specular sheen on top-lit stickers
-                if fname in ("U", "F"):
-                    sheen_3d = make_rounded_sticker_pts(
-                        (
-                            sc[0] - u_ax[0] * 0.08 + v_ax[0] * 0.08,
-                            sc[1] - u_ax[1] * 0.08 + v_ax[1] * 0.08,
-                            sc[2] - u_ax[2] * 0.08 + v_ax[2] * 0.08,
-                        ),
-                        u_ax,
-                        v_ax,
-                        half_size=0.22,
-                        radius=0.05,
-                        steps=3,
+                if fname == "U" or fname == "F":
+                    sheen_c = (
+                        sc[0] - u_ax[0] * 0.08 + v_ax[0] * 0.08,
+                        sc[1] - u_ax[1] * 0.08 + v_ax[1] * 0.08,
+                        sc[2] - u_ax[2] * 0.08 + v_ax[2] * 0.08,
                     )
-                    sheen_2d = [(px, py) for px, py, _ in (project(*p) for p in sheen_3d)]
-                    sheen_col = blend_with_white(fill_hex, 0.14)
-                    draw_poly(sheen_2d, sheen_col)
+                    sheen_3d = make_rounded_sticker_pts(
+                        sheen_c, u_ax, v_ax, 0.22, 0.05, 2
+                    )
+                    sheen_2d = []
+                    for p in sheen_3d:
+                        px, py, pz = project(p[0], p[1], p[2])
+                        sheen_2d.append((px, py))
+                    sh_rgb = lighten_rgb(s_rgb, 0.14)
+                    draw_poly(
+                        sheen_2d, to_hex(sh_rgb[0], sh_rgb[1], sh_rgb[2]), "", 1
+                    )
 
 
 draw_rubiks_cube()
 screen.update()
-screen.mainloop()
+turtle.done()
