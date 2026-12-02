@@ -1,25 +1,40 @@
 import math
 import turtle
 
-# Set up the screen
+# Screen setup
+WIDTH, HEIGHT = 900, 900
 screen = turtle.Screen()
-screen.setup(width=800, height=800)
-screen.bgcolor("#0b3d59")  # Deep ocean blue background
-screen.title("Detailed Sea Turtle")
-screen.tracer(0)  # Turn off animation for instant drawing
+screen.setup(width=WIDTH, height=HEIGHT)
+screen.bgcolor("#041c2c")
+screen.title("Hyper-Detailed Hawksbill Sea Turtle")
+screen.tracer(0)
 
 t = turtle.Turtle()
 t.hideturtle()
 t.speed(0)
 
+# Pre-compute unit circle coordinates for common step counts
+_UNIT_CIRCLES = {
+    s: [(math.cos(2 * math.pi * i / s), math.sin(2 * math.pi * i / s)) for i in range(s + 1)]
+    for s in (10, 12, 14, 16, 18, 20, 22, 24, 36, 48, 64)
+}
 
-def draw_polygon(points, fill_color, outline_color="#142b1d", pen_size=2):
-    """Helper function to draw and fill any shape defined by (x, y) coordinates."""
+
+def lerp_color(c1, c2, factor):
+    """Smoothly blend two hex colors together (factor 0.0 to 1.0)."""
+    r1, g1, b1 = int(c1[1:3], 16), int(c1[3:5], 16), int(c1[5:7], 16)
+    r2, g2, b2 = int(c2[1:3], 16), int(c2[3:5], 16), int(c2[5:7], 16)
+    return f"#{int(r1 + (r2 - r1) * factor):02x}{int(g1 + (g2 - g1) * factor):02x}{int(b1 + (b2 - b1) * factor):02x}"
+
+
+def draw_poly(points, fill_color, outline_color=None, pen_size=1):
+    """Optimized polygon drawer."""
     t.penup()
     t.goto(points[0])
-    t.pendown()
-    t.pensize(pen_size)
-    t.pencolor(outline_color)
+    if outline_color:
+        t.pensize(pen_size)
+        t.pencolor(outline_color)
+        t.pendown()
     t.fillcolor(fill_color)
     t.begin_fill()
     for pt in points[1:]:
@@ -28,191 +43,326 @@ def draw_polygon(points, fill_color, outline_color="#142b1d", pen_size=2):
     t.end_fill()
 
 
-def draw_oval(cx, cy, rx, ry, fill_color, outline_color="#142b1d", pen_size=2, angle=0):
-    """Helper function to draw a rotated oval."""
+def draw_oval(cx, cy, rx, ry, fill_color, outline_color=None, pen_size=1, angle=0, steps=24):
+    """Optimized rotated oval using pre-computed trig tables."""
+    unit_pts = _UNIT_CIRCLES.get(steps)
+    if unit_pts is None:
+        unit_pts = [(math.cos(2 * math.pi * i / steps), math.sin(2 * math.pi * i / steps)) for i in range(steps + 1)]
+        _UNIT_CIRCLES[steps] = unit_pts
+
     t.penup()
-    t.pensize(pen_size)
-    t.pencolor(outline_color)
+    if outline_color:
+        t.pensize(pen_size)
+        t.pencolor(outline_color)
     t.fillcolor(fill_color)
 
-    rad = math.radians(angle)
-    cos_a = math.cos(rad)
-    sin_a = math.sin(rad)
-
-    steps = 60
-    t.begin_fill()
-    for i in range(steps + 1):
-        theta = 2 * math.pi * i / steps
-        x = rx * math.cos(theta)
-        y = ry * math.sin(theta)
-        # Rotate and translate
-        rx_pos = cx + (x * cos_a - y * sin_a)
-        ry_pos = cy + (x * sin_a + y * cos_a)
-        if i == 0:
-            t.goto(rx_pos, ry_pos)
+    if angle == 0:
+        t.goto(cx + rx, cy)
+        if outline_color:
             t.pendown()
-        else:
-            t.goto(rx_pos, ry_pos)
-    t.end_fill()
+        t.begin_fill()
+        for ux, uy in unit_pts[1:]:
+            t.goto(cx + rx * ux, cy + ry * uy)
+        t.end_fill()
+    else:
+        rad = math.radians(angle)
+        cos_a, sin_a = math.cos(rad), math.sin(rad)
+        t.goto(cx + rx * cos_a, cy + rx * sin_a)
+        if outline_color:
+            t.pendown()
+        t.begin_fill()
+        for ux, uy in unit_pts[1:]:
+            x, y = rx * ux, ry * uy
+            t.goto(cx + (x * cos_a - y * sin_a), cy + (x * sin_a + y * cos_a))
+        t.end_fill()
 
 
-def draw_water_ripples():
-    """Draw subtle background ripples for depth."""
-    t.pensize(2)
-    ripples = [(-220, 240, 120), (200, -210, 150), (-180, -250, 90), (230, 190, 110)]
-    for x, y, r in ripples:
+def draw_ocean_environment():
+    """Draw smooth ocean depth gradient, soft sunbeams, water caustics, and spiral bubbles."""
+    half_w, half_h = WIDTH // 2, HEIGHT // 2
+
+    # 1. Smooth 40-band vertical ocean gradient (sunlit turquoise top -> abyssal navy bottom)
+    bands = 40
+    band_h = HEIGHT / bands
+    for i in range(bands):
+        factor = i / (bands - 1)
+        col = lerp_color("#167aa3", "#031624", factor ** 0.85)
+        y_top = half_h - i * band_h
+        y_bot = y_top - band_h - 1
+        draw_poly([(-half_w, y_top), (half_w, y_top), (half_w, y_bot), (-half_w, y_bot)], col)
+
+    # 2. Soft, feathered underwater sunbeams (layered overlapping shafts)
+    beam_configs = [
+        (-420, -180, -140, 260, "#1985b0", "#11668c"),
+        (-220, -30, 80, 420, "#1c8eb8", "#126b91"),
+        (-60, 90, 280, 450, "#177ea6", "#0f5e82"),
+        (-450, -320, -320, -80, "#15759c", "#0e587a"),
+    ]
+    for top_l, top_r, bot_l, bot_r, outer_c, inner_c in beam_configs:
+        draw_poly([(top_l, half_h), (top_r, half_h), (bot_r, -half_h), (bot_l, -half_h)], outer_c)
+        inset_t = (top_r - top_l) * 0.25
+        inset_b = (bot_r - bot_l) * 0.25
+        draw_poly(
+            [(top_l + inset_t, half_h), (top_r - inset_t, half_h),
+             (bot_r - inset_b, -half_h), (bot_l + inset_b, -half_h)],
+            inner_c
+        )
+
+    # 3. Shimmering underwater caustic light-net curves in the upper water column
+    t.pencolor("#2aa3cf")
+    for row in range(6):
+        y_base = 420 - row * 65
+        t.pensize(max(1, 3 - row // 2))
         t.penup()
-        t.goto(x, y - r)
-        t.pencolor("#125275")
-        t.pendown()
-        t.circle(r)
+        for x in range(-half_w, half_w + 20, 20):
+            wave = math.sin(x * 0.015 + row * 1.3) * 18 + math.cos(x * 0.032 - row) * 8
+            t.goto(x, y_base + wave)
+            if x == -half_w:
+                t.pendown()
+
+    # 4. Deterministic Golden-Angle Spiral Bubbles (framing the turtle naturally)
+    golden_angle = math.pi * (3.0 - math.sqrt(5.0))
+    for i in range(12, 56):
+        theta = i * golden_angle
+        radius = 65 * math.sqrt(i)
+        bx = radius * math.cos(theta)
+        by = radius * math.sin(theta)
+
+        if abs(bx) > 420 or abs(by) > 420:
+            continue
+
+        depth_factor = (by + half_h) / HEIGHT
+        br = 2.0 + (i % 4) * 0.7 + depth_factor * 3.0
+        bubble_fill = lerp_color("#0e4a69", "#3cb6e3", depth_factor)
+        bubble_rim = lerp_color("#1c6d94", "#9be4ff", depth_factor)
+
+        draw_oval(bx, by, br, br, bubble_fill, bubble_rim, 1, steps=16)
+        if br > 3.2:
+            draw_oval(bx - br * 0.32, by + br * 0.32, br * 0.28, br * 0.28, "#e3f8ff", steps=10)
 
 
-def draw_tail():
-    """Draw a small pointed tail at the bottom of the shell."""
-    tail_pts = [(-12, -165), (0, -215), (12, -165)]
-    draw_polygon(tail_pts, "#4c7c59", "#1d3824", 2)
-
-
-def draw_flippers():
-    """Draw front and back flippers with scale textures."""
-    # Front Left Flipper
-    fl_pts = [
-        (-85, 85), (-160, 120), (-250, 145), (-295, 130),
-        (-280, 95), (-210, 50), (-135, 25), (-95, 30)
+def get_flipper_points(side=1):
+    """Return smooth curved coordinates for front and rear flippers."""
+    front = [
+        (side * 85, 95), (side * 155, 135), (side * 245, 165),
+        (side * 325, 160), (side * 355, 138), (side * 335, 105),
+        (side * 270, 65), (side * 190, 32), (side * 115, 22), (side * 88, 40)
     ]
-    draw_polygon(fl_pts, "#4c7c59", "#1d3824", 3)
-
-    # Front Right Flipper (mirrored)
-    fr_pts = [(-x, y) for x, y in fl_pts]
-    draw_polygon(fr_pts, "#4c7c59", "#1d3824", 3)
-
-    # Back Left Flipper
-    bl_pts = [
-        (-65, -125), (-115, -170), (-145, -230), (-125, -245),
-        (-85, -220), (-45, -160)
+    back = [
+        (side * 65, -135), (side * 120, -180), (side * 165, -255),
+        (side * 150, -280), (side * 115, -270), (side * 75, -225),
+        (side * 42, -165)
     ]
-    draw_polygon(bl_pts, "#3e694a", "#1d3824", 3)
-
-    # Back Right Flipper (mirrored)
-    br_pts = [(-x, y) for x, y in bl_pts]
-    draw_polygon(br_pts, "#3e694a", "#1d3824", 3)
-
-    # Add scale spots along the flippers
-    spots = [
-        # Front left spots
-        (-150, 95, 10, 6, -20), (-185, 108, 12, 7, -15), (-225, 118, 11, 6, -10),
-        (-260, 120, 8, 5, -10), (-170, 75, 9, 5, -25), (-210, 85, 10, 5, -20),
-        # Front right spots
-        (150, 95, 10, 6, 20), (185, 108, 12, 7, 15), (225, 118, 11, 6, 10),
-        (260, 120, 8, 5, 10), (170, 75, 9, 5, 25), (210, 85, 10, 5, 20),
-        # Back flipper spots
-        (-95, -175, 8, 5, 55), (-115, -205, 9, 5, 60),
-        (95, -175, 8, 5, -55), (115, -205, 9, 5, -60),
-    ]
-    for sx, sy, r1, r2, ang in spots:
-        draw_oval(sx, sy, r1, r2, "#2a4d34", "#1d3824", 1, ang)
+    return front, back
 
 
-def draw_head():
-    """Draw the turtle's head, eyes, and head scales."""
-    # Neck & Head base
-    draw_oval(0, 195, 42, 58, "#588c66", "#1d3824", 3)
-
-    # Head scale patterns (osteoderms)
-    draw_oval(0, 215, 14, 20, "#386143", "#1d3824", 1)
-    draw_oval(-18, 195, 10, 15, "#386143", "#1d3824", 1, 15)
-    draw_oval(18, 195, 10, 15, "#386143", "#1d3824", 1, -15)
-    draw_oval(-14, 168, 9, 12, "#386143", "#1d3824", 1, 10)
-    draw_oval(14, 168, 9, 12, "#386143", "#1d3824", 1, -10)
-
-    # Eyes
-    for side in [-1, 1]:
-        ex = side * 34
-        ey = 212
-        # Eye socket/white
-        draw_oval(ex, ey, 8, 11, "#e8f0e6", "#142b1d", 2, side * -12)
-        # Pupil
-        draw_oval(ex + (side * 2), ey + 1, 4, 6, "#0d140f", "#0d140f", 1, side * -12)
-        # Eye shine
-        draw_oval(ex + (side * 1), ey + 4, 1.5, 1.5, "#ffffff", "#ffffff", 1)
+def draw_drop_shadow():
+    """Draw a soft underwater shadow offset beneath the turtle."""
+    ox, oy = 18, -24
+    shadow_col = "#031522"
+    for side in (-1, 1):
+        fl, bl = get_flipper_points(side)
+        draw_poly([(x + ox, y + oy) for x, y in fl], shadow_col)
+        draw_poly([(x + ox, y + oy) for x, y in bl], shadow_col)
+    draw_oval(ox, 215 + oy, 46, 65, shadow_col, steps=36)
+    draw_oval(ox, -10 + oy, 152, 195, shadow_col, steps=48)
 
 
-def draw_shell():
-    """Draw the layered carapace with marginal rim and central scutes."""
-    # 1. Outer Marginal Rim (Dark border of the shell)
-    draw_oval(0, -10, 138, 175, "#2b4228", "#121f10", 4)
+def draw_detailed_flippers():
+    """Draw shaded flippers with claws and multi-tone scale mosaics."""
+    leading_scales = (
+        (130, 118, 16, 9, -22), (168, 134, 18, 10, -18),
+        (208, 148, 18, 10, -14), (248, 155, 16, 9, -8),
+        (286, 154, 14, 8, -2), (320, 145, 12, 7, 12),
+    )
+    mid_scales = (
+        (145, 92, 13, 8, -25), (182, 106, 14, 8, -20),
+        (220, 118, 14, 8, -16), (258, 124, 12, 7, -12),
+        (292, 122, 10, 6, -5), (165, 68, 11, 7, -28),
+        (202, 80, 12, 7, -22), (240, 88, 11, 6, -18),
+    )
+    back_scales = (
+        (85, -165, 11, 7, 50), (108, -195, 12, 7, 55),
+        (130, -228, 11, 7, 60), (142, -255, 9, 6, 65),
+        (72, -195, 9, 6, 52), (95, -225, 10, 6, 58),
+        (115, -250, 8, 5, 62),
+    )
 
-    # 2. Inner Shell Base (Warm olive/amber tone)
-    draw_oval(0, -10, 120, 155, "#6b8e4e", "#1d3018", 2)
+    for side in (-1, 1):
+        front, back = get_flipper_points(side)
 
-    # 3. Marginal Rim Divider Lines (creates the outer ring of small plates)
-    t.pencolor("#121f10")
-    t.pensize(2)
-    for i in range(18):
-        angle = math.radians(i * (360 / 18))
-        x1 = 120 * math.cos(angle)
-        y1 = -10 + 155 * math.sin(angle)
-        x2 = 138 * math.cos(angle)
-        y2 = -10 + 175 * math.sin(angle)
-        t.penup()
-        t.goto(x1, y1)
-        t.pendown()
-        t.goto(x2, y2)
+        # Keratin flipper claws
+        draw_poly([(side * 235, 162), (side * 248, 178), (side * 258, 163)], "#d9cfa3", "#2b2616", 1)
+        draw_poly([(side * 285, 163), (side * 298, 176), (side * 305, 161)], "#d9cfa3", "#2b2616", 1)
 
-    # 4. Central Vertebral Scutes (5 hexagonal plates down the spine)
-    central_y = [95, 42, -12, -65, -115]
-    central_widths = [38, 48, 50, 45, 32]
-    central_heights = [26, 28, 28, 26, 22]
+        # Base flipper shapes & inner contour shading
+        draw_poly(back, "#2c4a34", "#122116", 3)
+        draw_poly(front, "#3b6145", "#122116", 3)
+        draw_poly([(x * 0.92 + side * 8, y * 0.92 + 5) for x, y in front], "#4d7a58")
 
-    for y, w, h in zip(central_y, central_widths, central_heights):
-        hex_pts = [
-            (0, y + h),
-            (w, y + h * 0.45),
-            (w, y - h * 0.45),
-            (0, y - h),
-            (-w, y - h * 0.45),
-            (-w, y + h * 0.45)
+        for sx, sy, rx, ry, ang in leading_scales:
+            draw_oval(side * sx, sy, rx, ry, "#243d2b", "#101f14", 1.5, side * ang, steps=20)
+            draw_oval(side * (sx - 2), sy + 2, rx * 0.55, ry * 0.5, "#3c6347", steps=14)
+
+        for sx, sy, rx, ry, ang in mid_scales:
+            draw_oval(side * sx, sy, rx, ry, "#294731", "#132418", 1, side * ang, steps=18)
+
+        for i in range(14):
+            tf = i / 13
+            draw_oval(side * (120 + tf * 195), 32 + tf * 72, 6, 4, "#233b29", "#132418", 1, side * -20, steps=12)
+
+        for sx, sy, rx, ry, ang in back_scales:
+            draw_oval(side * sx, sy, rx, ry, "#1f3625", "#0f1c12", 1, side * ang, steps=16)
+
+
+def draw_detailed_head_and_tail():
+    """Draw tail and sculpted head with hawk-like beak, nostrils, scales, and multi-layered eyes."""
+    draw_poly([(-14, -175), (0, -235), (14, -175)], "#33543c", "#122116", 2.5)
+    for ty in (-188, -202, -215):
+        draw_oval(0, ty, 4, 5, "#1f3625", "#122116", 1, steps=12)
+
+    # Neck & head layered shading
+    draw_oval(0, 195, 44, 62, "#395e43", "#122116", 3, steps=36)
+    draw_oval(0, 198, 37, 54, "#4b7857", steps=36)
+    draw_oval(0, 204, 28, 42, "#5b8f69", steps=36)
+
+    # Hawksbill beak & nostrils
+    draw_poly([(-14, 248), (0, 266), (14, 248), (8, 238), (-8, 238)], "#8f855c", "#1f1d12", 2)
+    draw_oval(-5, 247, 1.8, 3, "#142117", steps=10)
+    draw_oval(5, 247, 1.8, 3, "#142117", steps=10)
+
+    head_plates = (
+        (0, 226, 10, 13, 0), (0, 198, 13, 16, 0), (0, 168, 12, 14, 0),
+        (-13, 232, 7, 10, 15), (13, 232, 7, 10, -15),
+        (-21, 210, 9, 13, 18), (21, 210, 9, 13, -18),
+        (-22, 182, 10, 13, 12), (22, 182, 10, 13, -12),
+        (-18, 156, 9, 11, 8), (18, 156, 9, 11, -8),
+        (-28, 155, 6, 8, 15), (28, 155, 6, 8, -15),
+        (-10, 145, 7, 7, 0), (10, 145, 7, 7, 0),
+    )
+    for hx, hy, rx, ry, ang in head_plates:
+        draw_oval(hx, hy, rx, ry, "#27422e", "#112115", 1.5, ang, steps=20)
+        draw_oval(hx, hy + 1, rx * 0.6, ry * 0.6, "#3b6145", steps=14)
+
+    # Multi-layered eyes
+    for side in (-1, 1):
+        ex, ey, ang = side * 35, 214, side * -14
+        draw_oval(ex + side, ey, 10, 14, "#243d2b", "#101c13", 1.5, ang, steps=22)
+        draw_oval(ex + side * 2, ey, 7.5, 11, "#c79c38", "#101c13", 1.5, ang, steps=22)
+        draw_oval(ex + side * 3, ey + 0.5, 4.5, 7, "#090f0b", steps=18)
+        draw_oval(ex + side * 1.5, ey + 4, 2, 2.5, "#ffffff", steps=10)
+        draw_oval(ex + side * 3.5, ey - 3, 1, 1, "#d4f1ff", steps=10)
+
+
+def draw_marbled_scute(points, center, base_col, amber_col, dark_col, highlight_col):
+    """Draw a single shell scute with tortoiseshell radial streaks and 3D bevel."""
+    draw_poly(points, base_col, "#1a1107", 3)
+
+    cx, cy = center
+    n = len(points)
+
+    for i in range(n):
+        p1, p2 = points[i], points[(i + 1) % n]
+        dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+        for step in range(5):
+            t1, t2 = step * 0.2, (step + 1) * 0.2
+            e1x, e1y = p1[0] + dx * t1, p1[1] + dy * t1
+            e2x, e2y = p1[0] + dx * t2, p1[1] + dy * t2
+            e1_in = (cx + (e1x - cx) * 0.90, cy + (e1y - cy) * 0.90)
+            e2_in = (cx + (e2x - cx) * 0.90, cy + (e2y - cy) * 0.90)
+            draw_poly([(cx, cy), e1_in, e2_in], amber_col if (i + step) % 2 == 0 else dark_col)
+
+    mid_ring = [(cx + (px - cx) * 0.55, cy + (py - cy) * 0.55) for px, py in points]
+    draw_poly(mid_ring, lerp_color(base_col, amber_col, 0.5))
+
+    top_dome = [(cx + (px - cx) * 0.28, cy + (py - cy) * 0.28) for px, py in points]
+    draw_poly(top_dome, highlight_col)
+
+    # Crisp dark outline on top for sharp plate separation
+    t.penup()
+    t.goto(points[0])
+    t.pensize(3)
+    t.pencolor("#170f06")
+    t.pendown()
+    for pt in points[1:]:
+        t.goto(pt)
+    t.goto(points[0])
+
+
+def draw_detailed_shell():
+    """Draw the complete carapace with 24 marginal plates, 8 costal scutes, and 5 vertebral scutes."""
+    draw_oval(0, -10, 148, 188, "#1c1308", "#0d0803", 4, steps=64)
+    draw_oval(0, -10, 142, 180, "#4a3214", steps=64)
+
+    num_marginals = 24
+    for i in range(num_marginals):
+        a1 = math.radians(i * (360 / num_marginals) - 90)
+        a2 = math.radians((i + 1) * (360 / num_marginals) - 90)
+        c1, s1 = math.cos(a1), math.sin(a1)
+        c2, s2 = math.cos(a2), math.sin(a2)
+
+        marg_poly = [
+            (120 * c1, -10 + 155 * s1),
+            (120 * c2, -10 + 155 * s2),
+            (145 * c2, -10 + 184 * s2),
+            (145 * c1, -10 + 184 * s1),
         ]
-        # Outer scute plate
-        draw_polygon(hex_pts, "#8ca856", "#233617", 3)
+        draw_poly(marg_poly, "#734b1d" if i % 2 == 0 else "#573713", "#170f06", 2)
 
-        # Inner highlight plate for 3D domed look
-        inner_pts = [(px * 0.65, y + (py - y) * 0.65) for px, py in hex_pts]
-        draw_polygon(inner_pts, "#a5bf6b", "#5c7534", 1)
+        mx = sum(p[0] for p in marg_poly) * 0.25
+        my = sum(p[1] for p in marg_poly) * 0.25
+        draw_oval(mx, my, 4, 4, "#b87d32", steps=10)
 
-    # 5. Lateral Costal Scutes (Side plates connecting central scutes to the rim)
-    side_y_pairs = [(75, 25), (25, -30), (-30, -85), (-85, -125)]
-    for idx, (y_top, y_bot) in enumerate(side_y_pairs):
-        w_in = central_widths[idx]
-        w_out = 112 if idx in [1, 2] else 95
+    draw_oval(0, -10, 122, 157, "#2e1e0b", "#170f06", 3, steps=64)
 
-        for side in [-1, 1]:
-            costal_pts = [
-                (side * w_in, y_top),
-                (side * w_out, y_top - 10),
-                (side * w_out, y_bot + 10),
-                (side * w_in, y_bot)
+    v_y = (104, 48, -10, -68, -122)
+    v_w = (36, 48, 50, 44, 30)
+    v_h = (30, 30, 30, 28, 25)
+
+    costal_rows = (
+        (128, 76, 36, 48, 86, 114),
+        (76, 18, 48, 50, 114, 121),
+        (18, -40, 50, 44, 121, 114),
+        (-40, -102, 44, 30, 114, 84),
+    )
+
+    for y_top, y_bot, w_in_top, w_in_bot, w_out_top, w_out_bot in costal_rows:
+        for side in (-1, 1):
+            c_pts = [
+                (side * w_in_top, y_top),
+                (side * w_out_top, y_top - 8),
+                (side * w_out_bot, y_bot + 8),
+                (side * w_in_bot, y_bot),
             ]
-            draw_polygon(costal_pts, "#769648", "#233617", 3)
+            cx = side * ((w_in_top + w_in_bot) * 0.5 + 18)
+            cy = (y_top + y_bot) * 0.5 + 4
+            draw_marbled_scute(c_pts, (cx, cy), "#7d511c", "#c9882c", "#331e08", "#e0a443")
 
-            # Inner shading on side plates
-            cx = sum(p[0] for p in costal_pts) / 4
-            cy = sum(p[1] for p in costal_pts) / 4
-            inner_costal = [
-                (cx + (px - cx) * 0.6, cy + (py - cy) * 0.6)
-                for px, py in costal_pts
-            ]
-            draw_polygon(inner_costal, "#8fae58", "#556e30", 1)
+    for idx, (y, w, h) in enumerate(zip(v_y, v_w, v_h)):
+        w_top = (v_w[idx - 1] if idx > 0 else w) * 0.65
+        w_bot = (v_w[idx + 1] if idx < len(v_y) - 1 else w) * 0.65
+
+        hex_pts = [
+            (0, y + h), (w_top, y + h * 0.55), (w, y), (w_bot, y - h * 0.55),
+            (0, y - h), (-w_bot, y - h * 0.55), (-w, y), (-w_top, y + h * 0.55),
+        ]
+        draw_marbled_scute(hex_pts, (0, y + 3), "#8c5b20", "#d99634", "#3b230a", "#f0b554")
+
+    # Central Dorsal Keel Ridge
+    t.penup()
+    t.goto(0, 128)
+    t.pensize(3)
+    t.pencolor("#f7ca79")
+    t.pendown()
+    t.goto(0, -142)
 
 
-# Execute drawing layers in proper back-to-front order
-draw_water_ripples()
-draw_tail()
-draw_flippers()
-draw_head()
-draw_shell()
+# Render Scene Back-to-Front
+draw_ocean_environment()
+draw_drop_shadow()
+draw_detailed_head_and_tail()
+draw_detailed_flippers()
+draw_detailed_shell()
 
-# Update screen and keep window open
 screen.update()
 turtle.done()
