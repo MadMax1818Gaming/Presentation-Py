@@ -12,32 +12,36 @@ t = turtle.Turtle()
 t.hideturtle()
 t.speed(0)
 
-def poly(points, color, outline="#21170f", width=2):
+def poly(points, shade, outline="#21170f", width=2):
     t.penup()
     t.goto(points[0])
     t.pendown()
     t.pensize(width)
-    t.color(outline, color)
+    t.pencolor(outline)
+    t.fillcolor(shade)
     t.begin_fill()
     for p in points[1:]:
         t.goto(p)
     t.goto(points[0])
     t.end_fill()
+    t.penup()
 
-def line(x1, y1, x2, y2, color, width=2):
+def line(x1, y1, x2, y2, shade, width=2):
     t.penup()
     t.goto(x1, y1)
     t.pendown()
     t.pensize(width)
-    t.pencolor(color)
+    t.pencolor(shade)
     t.goto(x2, y2)
     t.penup()
 
-def ellipse(x, y, rx, ry, color, outline=None):
+def ellipse(x, y, rx, ry, shade, outline=None):
     t.penup()
     t.goto(x + rx, y)
     t.pendown()
-    t.color(outline or color, color)
+    t.pensize(2)
+    t.pencolor(outline if outline else shade)
+    t.fillcolor(shade)
     t.begin_fill()
     for i in range(73):
         a = math.radians(i * 5)
@@ -45,10 +49,10 @@ def ellipse(x, y, rx, ry, color, outline=None):
     t.end_fill()
     t.penup()
 
-def text(x, y, value, size, color):
+def text(x, y, value, size, shade):
     t.penup()
     t.goto(x, y)
-    t.pencolor(color)
+    t.pencolor(shade)
     t.write(value, align="center",
             font=("Arial", size, "bold"))
 
@@ -89,14 +93,14 @@ for row in range(8):
         y = bottom + row * size
 
         if (row + col) % 2 == 0:
-            color = "#e4bc82"
+            shade = "#e4bc82"
         else:
-            color = "#59351f"
+            shade = "#59351f"
 
         poly([(x,y),(x+size,y),
               (x+size+depth_x,y+size+depth_y),
               (x+depth_x,y+size+depth_y)],
-             color, "#352116", 1)
+             shade, "#352116", 1)
 
 # Fine board grid
 for i in range(9):
@@ -120,8 +124,8 @@ for i in range(8):
     text(-342, y, "abcdefgh"[i], 10, "#e8c18c")
 
 # Piece drawing
-def piece(x, y, kind, color):
-    white = color == "white"
+def piece(x, y, kind, shade_name):
+    white = shade_name == "white"
 
     if white:
         main = "#ead8b8"
@@ -234,7 +238,7 @@ for col in range(8):
     y = bottom + size/2
 
     piece(x,y,"p","white")
-    piece(x,y+6*size, "p","black")
+    piece(x,y+6*size,"p","black")
 
     piece(x,y-size,back[col],"white")
     piece(x,y+7*size,back[col],"black")
