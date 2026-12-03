@@ -320,8 +320,10 @@ draw_poly(
     "#475569",
     1,
 )
-for fin_x in:
+diffuser_fins = [324, 344, 364, 384]
+for fin_x in diffuser_fins:
   draw_line([(fin_x, -84), (fin_x + 7, -104)], "#64748b", 3)
+
 
 # Center-exit titanium/Akrapovic exhaust outlet
 draw_poly(
