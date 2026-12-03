@@ -517,30 +517,5 @@ for x in range(-440,440,90):
 
 # DRAWING COMPLETE
 
-
-# WHITE DOOR ON THE RIGHT
-rect(330, -200, 75, 175, "#e8e5dc")
-
-# Door frame
-rect(325, -205, 85, 185, "#65432d")
-rect(332, -198, 71, 171, "#f0eee5")
-
-# Door panels
-rect(340, -190, 55, 65, "#dedbd1")
-rect(340, -115, 55, 75, "#dedbd1")
-
-# Panel highlights
-line(344, -130, 391, -130, "#ffffff", 2)
-line(344, -185, 391, -185, "#ffffff", 2)
-
-# Door handle
-ellipse(385, -110, 4, 4, "#b18a48")
-ellipse(385, -110, 2, 2, "#e6c77d")
-
-# Hinges
-rect(332, -65, 5, 13, "#9b9b91")
-rect(332, -175, 5, 13, "#9b9b91")
-
-
 screen.update()
 turtle.done()
