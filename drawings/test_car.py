@@ -377,7 +377,7 @@ draw_line([(-380, -42), (-326, -28)], "#38bdf8", 2)
 draw_circle_centered(-342, -29, 3, "#ffffff")
 draw_circle_centered(-360, -34, 2, "#ffffff")
 
-Floating blade-style LED taillight & rear vent mesh
+#Floating blade-style LED taillight & rear vent mesh
 
 draw_poly(
 [(362, 22), (396, 8), (392, -6), (354, 8)],
@@ -387,7 +387,7 @@ draw_poly(
 )
 draw_line([(364, 15), (392, 2)], "#fef08a", 2)
 
-Sculpted stalk-mounted carbon side mirror
+#Sculpted stalk-mounted carbon side mirror
 
 draw_line([(-108, 6), (-124, 22)], "#0f172a", 3)
 draw_poly(
@@ -398,22 +398,22 @@ draw_poly(
 )
 def draw_apollo_wheel(cx, cy, r_outer, is_front):
 
-Deep dark wheel arch cavity
+#Deep dark wheel arch cavity
 
 draw_circle_centered(cx, cy, r_outer + 6, "#040609")
 
-Pirelli P Zero Trofeo R track tire sidewall & shoulder highlight
+#Pirelli P Zero Trofeo R track tire sidewall & shoulder highlight
 
 draw_circle_centered(cx, cy, r_outer, "#10141c", "#263042", 2)
 draw_arc_ring(cx, cy, r_outer - 4, 30, 150, "#334155", 2)
 draw_circle_centered(cx, cy, r_outer - 13, "#090c12", "#475569", 1)
 
-Forged motorsport wheel outer lip
+#Forged motorsport wheel outer lip
 
 r_rim = r_outer - 16
 draw_circle_centered(cx, cy, r_rim, "#141a26", "#94a3b8", 2)
 
-Massive slotted carbon-ceramic brake rotor
+#Massive slotted carbon-ceramic brake rotor
 
 r_rotor = r_rim - 7
 draw_circle_centered(cx, cy, r_rotor, "#475569", "#64748b", 1)
@@ -432,7 +432,7 @@ cy + (r_rotor - 1) * math.sin(rad + 0.08),
 1,
 )
 
-Brembo racing brake caliper (Anodized Blue / Gold accent)
+#Brembo racing brake caliper (Anodized Blue / Gold accent)
 
 if is_front:
 caliper_pts = [
@@ -450,7 +450,7 @@ caliper_pts = [
 ]
 draw_poly(caliper_pts, "#2563eb", "#93c5fd", 1)
 
-Intricate 5-twin-spoke Y-pattern forged motorsport wheel
+#Intricate 5-twin-spoke Y-pattern forged motorsport wheel
 
 for i in range(5):
 base_deg = i * 72 + 18
@@ -463,12 +463,12 @@ p3 = (cx + (r_rim - 2) * math.cos(ang + 0.06), cy + (r_rim - 2) * math.sin(ang +
 p4 = (cx + 10 * math.cos(ang_in + 0.14), cy + 10 * math.sin(ang_in + 0.14))
 draw_poly([p1, p2, p3, p4], "#0d121c", "#cbd5e1", 1)
 
-Motorsport center-lock nut & Apollo emblem
+#Motorsport center-lock nut & Apollo emblem
 
 draw_circle_centered(cx, cy, 10, "#1e293b", "#e2e8f0", 2)
 draw_circle_centered(cx, cy, 5, "#38bdf8", "#e0f2fe", 1)
 
-Draw staggered front (20") and rear (21") wheels
+#Draw staggered front (20") and rear (21") wheels
 
 draw_apollo_wheel(-254, -58, 55, True)
 draw_apollo_wheel(250, -58, 58, False)
