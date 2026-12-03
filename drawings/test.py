@@ -128,13 +128,15 @@ draw_circle_centered(platter_x, platter_y, 180, "#14171f")
 draw_circle_centered(platter_x, platter_y, 172, "#0d0f14", "#2e3545", 2)
 
 # Record grooves
-for gr in:
-  draw_arc_ring(platter_x, platter_y, gr, 0, 360, "#1f2430", 1)
+groove_radii = [76, 92, 108, 124, 140, 156]
+for radius in groove_radii:
+  draw_arc_ring(platter_x, platter_y, radius, 0, 360, "#1f2430", 1)
 
 # Light reflection arcs on vinyl
-for gr in:
-  draw_arc_ring(platter_x, platter_y, gr, 28, 65, "#465169", 3)
-  draw_arc_ring(platter_x, platter_y, gr, 208, 245, "#465169", 3)
+shine_radii = [88, 118, 148]
+for radius in shine_radii:
+  draw_arc_ring(platter_x, platter_y, radius, 28, 65, "#465169", 3)
+  draw_arc_ring(platter_x, platter_y, radius, 208, 245, "#465169", 3)
 
 # Record center label
 draw_circle_centered(platter_x, platter_y, 58, "#e85d3f", "#ffd166", 3)
