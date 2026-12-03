@@ -534,11 +534,5 @@ pieces_layout = [
 for col_idx, row_idx, piece_code, white_side in pieces_layout:
   draw_piece(col_idx, row_idx, piece_code, white_side)
 
-# Captured pieces resting on the dark wooden table beside the board
-draw_circle_centered(392, -165, 11, "#e6d5b8", "#8c7355", 2)
-draw_circle_centered(389, -163, 4, "#fffaf0")
-draw_circle_centered(-398, -110, 10, "#263040", "#090c10", 2)
-draw_circle_centered(-400, -108, 3, "#64748b")
-
 screen.update()
 turtle.done()
