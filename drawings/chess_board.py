@@ -49,13 +49,6 @@ def ellipse(x, y, rx, ry, shade, outline=None):
     t.end_fill()
     t.penup()
 
-def text(x, y, value, size, shade):
-    t.penup()
-    t.goto(x, y)
-    t.pencolor(shade)
-    t.write(value, align="center",
-            font=("Arial", size, "bold"))
-
 # Board shadow
 poly([(-365,-220),(365,-220),(410,-175),(-320,-175)],
      "#100e0c")
@@ -113,15 +106,11 @@ for i in range(9):
     line(left,y,left+8*size+depth_x,y+depth_y,
          "#2a1b12",1)
 
-# Wooden frame details
+# Decorative coordinate markers instead of text
 for i in range(8):
     x = left + i * size + size/2
-    text(x, -143, i+1, 10, "#e8c18c")
-
-# Side coordinates
-for i in range(8):
-    y = bottom + i * size + size/2
-    text(-342, y, "abcdefgh"[i], 10, "#e8c18c")
+    ellipse(x,-143,3,3,"#e8c18c")
+    ellipse(-342,bottom+i*size+size/2,3,3,"#e8c18c")
 
 # Piece drawing
 def piece(x, y, kind, shade_name):
@@ -146,7 +135,7 @@ def piece(x, y, kind, shade_name):
     ellipse(x,y+3,22,8,main,outline)
     ellipse(x,y+6,17,5,light,outline)
 
-    # Stem
+    # Pawn
     if kind == "p":
         poly([(x-11,y+8),(x+11,y+8),
               (x+8,y+30),(x-8,y+30)],
@@ -155,6 +144,7 @@ def piece(x, y, kind, shade_name):
         ellipse(x,y+34,9,9,main,outline)
         ellipse(x-3,y+37,3,3,light)
 
+    # Rook
     elif kind == "r":
         poly([(x-13,y+8),(x+13,y+8),
               (x+10,y+40),(x-10,y+40)],
@@ -170,6 +160,7 @@ def piece(x, y, kind, shade_name):
                   (xx+4,y+61),(xx-4,y+61)],
                  main,outline,1)
 
+    # Knight
     elif kind == "n":
         poly([(x-12,y+8),(x+12,y+8),
               (x+9,y+28),(x-9,y+28)],
@@ -187,6 +178,7 @@ def piece(x, y, kind, shade_name):
 
         ellipse(x+4,y+65,3,3,outline)
 
+    # Bishop
     elif kind == "b":
         poly([(x-12,y+8),(x+12,y+8),
               (x+8,y+37),(x-8,y+37)],
@@ -197,6 +189,7 @@ def piece(x, y, kind, shade_name):
         ellipse(x,y+62,5,5,light,outline)
         line(x-5,y+48,x+5,y+54,outline,2)
 
+    # Queen
     elif kind == "q":
         poly([(x-13,y+8),(x+13,y+8),
               (x+9,y+43),(x-9,y+43)],
@@ -212,6 +205,7 @@ def piece(x, y, kind, shade_name):
 
         ellipse(x,y+63,7,6,main,outline)
 
+    # King
     elif kind == "k":
         poly([(x-14,y+8),(x+14,y+8),
               (x+9,y+45),(x-9,y+45)],
@@ -243,19 +237,26 @@ for col in range(8):
     piece(x,y-size,back[col],"white")
     piece(x,y+7*size,back[col],"black")
 
-# Board center decoration
+# Board center decoration instead of text
 ellipse(0,205,20,9,"#b38a59")
-text(0,198,"CHESS",9,"#352116")
+ellipse(0,205,12,5,"#352116")
+ellipse(0,205,5,2,"#d9b27c")
 
 # Wood grain on the frame
 for i in range(12):
     x = -320 + i*55
     line(x,-151,x+18,-148,"#d5a16a",1)
 
-# Final details
+# Decorative corner details
 for x in [-370,370]:
     for y in [-190,-180]:
         ellipse(x,y,2,2,"#d7b17b")
+
+# Additional frame engravings
+for i in range(7):
+    x = -280 + i*80
+    line(x,-160,x+25,-160,"#a87545",1)
+    ellipse(x+12,-160,2,2,"#e0b47b")
 
 screen.update()
 turtle.done()
