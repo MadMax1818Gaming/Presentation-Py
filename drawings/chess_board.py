@@ -116,7 +116,7 @@ for i in range(9):
 # Wooden frame details
 for i in range(8):
     x = left + i * size + size/2
-    text(x, -143, str(i+1), 10, "#e8c18c")
+    text(x, -143, i+1, 10, "#e8c18c")
 
 # Side coordinates
 for i in range(8):
