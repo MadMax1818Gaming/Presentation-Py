@@ -1,34 +1,56 @@
+
 import turtle
+import math
 
 screen = turtle.Screen()
-screen.setup(1200, 540)
-screen.bgcolor("#252321")
-screen.title("Living Room Replica")
+screen.setup(1200, 560)
+screen.bgcolor("#211f1d")
+screen.title("Detailed Living Room Replica")
 screen.tracer(0)
 
 t = turtle.Turtle()
 t.speed(0)
 t.hideturtle()
 
-def polygon(points, color, outline="#292725"):
+# DRAWING FUNCTIONS
+
+def rect(x, y, w, h, color, outline=None):
+    if outline == None:
+        outline = color
+    t.penup()
+    t.goto(x, y)
+    t.pencolor(outline)
+    t.fillcolor(color)
+    t.pensize(1)
+    t.pendown()
+    t.begin_fill()
+    t.goto(x+w, y)
+    t.goto(x+w, y+h)
+    t.goto(x, y+h)
+    t.goto(x, y)
+    t.end_fill()
+    t.penup()
+
+def poly(points, color, outline=None):
+    if outline == None:
+        outline = color
     t.penup()
     t.goto(points[0])
     t.pencolor(outline)
     t.fillcolor(color)
     t.pendown()
     t.begin_fill()
-    for point in points:
-        t.goto(point)
+    for p in points[1:]:
+        t.goto(p)
     t.goto(points[0])
     t.end_fill()
     t.penup()
 
-def rect(x, y, w, h, color, outline="#292725"):
-    polygon([(x,y),(x+w,y),(x+w,y+h),(x,y+h)],color,outline)
-
-def circle(x,y,r,color,outline="#292725"):
+def circ(x, y, r, color, outline=None):
+    if outline == None:
+        outline = color
     t.penup()
-    t.goto(x,y-r)
+    t.goto(x, y-r)
     t.pencolor(outline)
     t.fillcolor(color)
     t.pendown()
@@ -37,200 +59,463 @@ def circle(x,y,r,color,outline="#292725"):
     t.end_fill()
     t.penup()
 
+def line(x1, y1, x2, y2, color, thickness=1):
+    t.penup()
+    t.goto(x1, y1)
+    t.pencolor(color)
+    t.pensize(thickness)
+    t.pendown()
+    t.goto(x2, y2)
+    t.penup()
+    t.pensize(1)
+
+def ellipse(x, y, rx, ry, color):
+    for i in range(0, 360, 10):
+        a = math.radians(i)
+        b = math.radians(i+10)
+        line(
+            x+rx*math.cos(a),
+            y+ry*math.sin(a),
+            x+rx*math.cos(b),
+            y+ry*math.sin(b),
+            color, 2
+        )
+
 # CEILING
-rect(-450,155,900,47,"#d4c6ad")
-rect(-450,148,900,8,"#aa9b82")
 
-# WALL
-rect(-450,-190,900,345,"#a99c85")
+rect(-450, 190, 900, 50, "#d4c5ac")
+rect(-450, 185, 900, 7, "#a99b84")
+rect(-450, 178, 900, 4, "#e2d4bd")
 
-# STONE WALL PATTERN
-for y in range(-180,155,30):
+# Ceiling light reflections
+
+for x in [-105, 115]:
+    circ(x, 177, 13, "#b4a991")
+    circ(x, 179, 10, "#fff2d3")
+    circ(x, 181, 5, "#ffffff")
+    circ(x-3, 183, 2, "#ffffff")
+
+# WALL BASE
+
+rect(-450, -195, 900, 375, "#a99e8d")
+
+# STONE BRICK WALL
+
+stone_colors = [
+    "#bcb19e",
+    "#a99e8c",
+    "#c3b8a5",
+    "#a69a88",
+    "#b4a994",
+    "#968b7c",
+    "#c0b4a1"
+]
+
+for row in range(0, 12):
+    y = -190 + row*31
     offset = 0
-    if (y // 30) % 2 == 0:
-        offset = 20
-    for x in range(-450+offset,450,65):
-        polygon([
-            (x,y),(x+60,y),(x+60,y+26),
-            (x,y+26)
-        ], "#b7aa95" if (x+y)%3 else "#998d7c",
-        "#807666")
+    if row % 2 == 1:
+        offset = 28
 
-# CEILING LIGHTS
-circle(-105,180,12,"#fff4d5")
-circle(-105,180,6,"#fffdf0")
-circle(110,180,12,"#fff4d5")
-circle(110,180,6,"#fffdf0")
+    for col in range(0, 15):
+        x = -450 + col*64 + offset
+
+        if x < 450:
+            color = stone_colors[(row*3+col*5) % 7]
+
+            poly([
+                (x,y),
+                (x+59,y),
+                (x+59,y+27),
+                (x,y+27)
+            ], color, "#817969")
+
+            line(x+8,y+7,x+21,y+7,"#c8bdab")
+            line(x+30,y+18,x+45,y+18,"#8d8375")
 
 # LEFT DARK WALL
-rect(-450,-110,125,310,"#171719")
 
-# RIGHT DOOR
-rect(330,-200,115,390,"#dedbd5")
-rect(340,-195,95,375,"#f0eee9")
-rect(350,-185,75,350,"#dedbd7")
+rect(-450, -80, 130, 270, "#151516")
+rect(-443, -75, 116, 260, "#19191a")
 
-# DOOR PANELS
-rect(358,0,59,140,"#f1efeb")
-rect(358,-145,59,115,"#f1efeb")
-circle(407,-110,4,"#35332f")
+rect(-327, -190, 8, 380, "#72512e")
+rect(-320, -190, 5, 380, "#b07e43")
 
-# LEFT WOODEN SHELF
-rect(-315,-190,38,360,"#9d6e39")
-rect(-309,-190,27,360,"#c18c4f")
+# RIGHT WALL BORDER
 
-for y in [-130,-55,20,95]:
-    rect(-309,y,27,5,"#76502d")
-
-# RIGHT WOODEN SHELF
-rect(265,-190,42,360,"#9d6e39")
-rect(270,-190,30,360,"#c18c4f")
-
-for y in [-130,-55,20,95]:
-    rect(270,y,30,5,"#76502d")
-
-# BOOKS / STORAGE ON SHELVES
-for x in [-306,-298,-290]:
-    rect(x,-125,4,65,"#392e29")
-    rect(x,15,4,60,"#4b3930")
-
-for x in [274,282,290]:
-    rect(x,-125,4,65,"#382c25")
-    rect(x,15,4,60,"#47372e")
+rect(264, -190, 8, 380, "#75532e")
+rect(272, -190, 5, 380, "#bd8950")
 
 # DARTBOARD
-circle(-390,110,55,"#151515")
-circle(-390,110,45,"#a18a58")
-circle(-390,110,37,"#282622")
-circle(-390,110,29,"#9d895b")
-circle(-390,110,21,"#302d29")
-circle(-390,110,13,"#a08b5d")
-circle(-390,110,5,"#292724")
 
-# DARTBOARD DIVISIONS
-for angle in range(0,360,45):
-    t.penup()
-    t.goto(-390,110)
-    t.setheading(angle)
-    t.pendown()
-    t.forward(43)
-    t.penup()
+circ(-390, 100, 57, "#111111")
+circ(-390, 100, 53, "#282522")
+circ(-390, 100, 47, "#a58b58")
+circ(-390, 100, 42, "#242321")
+circ(-390, 100, 35, "#b49b68")
+circ(-390, 100, 29, "#262321")
+circ(-390, 100, 22, "#b49a62")
+circ(-390, 100, 16, "#252321")
+circ(-390, 100, 10, "#b29a67")
+circ(-390, 100, 5, "#242321")
 
-# TELEVISION FRAME
-rect(-125,-20,260,175,"#111214")
-rect(-119,-13,248,162,"#080d19")
+# Dartboard divisions
 
-# TV SCREEN
-polygon([
-    (-115,-7),(119,-7),(119,143),(-115,143)
-], "#202b40")
+for angle in range(0,360,18):
+    a = math.radians(angle)
+    line(
+        -390,100,
+        -390+43*math.cos(a),
+        100+43*math.sin(a),
+        "#d0b77c",1
+    )
 
-# TV SCREEN REFLECTION
-polygon([
-    (-110,130),(-25,143),(10,143),(-85,-7),(-110,-7)
-], "#303c53", "#303c53")
+# Dartboard outer markings
 
-polygon([
-    (-50,-5),(-10,-5),(20,85),(5,110)
-], "#182335", "#182335")
+for angle in range(0,360,30):
+    a = math.radians(angle)
+    circ(
+        -390+49*math.cos(a),
+        100+49*math.sin(a),
+        1.5,
+        "#e0c68b"
+    )
 
-# SCREEN IMAGE DETAILS
-polygon([
-    (-65,15),(-45,15),(-25,100),(-45,125)
-], "#778094")
+# Dartboard darts
 
-polygon([
-    (50,0),(75,0),(95,110),(75,90)
-], "#657084")
+poly([(-375,120),(-368,126),(-380,126)],"#d2c6a5")
+poly([(-375,120),(-368,126),(-375,113)],"#b5a27c")
 
-# TV BOTTOM BORDER
-rect(-125,-23,260,6,"#292929")
+# LEFT BOOKSHELF
+
+rect(-318,-190,39,370,"#946b3e")
+rect(-314,-190,30,370,"#b9854a")
+rect(-310,-190,4,370,"#d1a36a")
+
+for y in [-145,-65,15,95,165]:
+    rect(-314,y,30,5,"#704a29")
+    rect(-314,y+5,30,3,"#d0a16a")
+
+book_colors = [
+    "#423a31","#5c4632","#252d36",
+    "#6d563b","#302c28","#765b3b"
+]
+
+for shelf in range(0,4):
+    y = -135+shelf*80
+    for book in range(0,4):
+        x = -310+book*7
+        h = 28+(book%3)*8
+        rect(x,y,5,h,book_colors[(book+shelf)%6])
+        line(x+2,y+5,x+2,y+h-5,"#b39a75")
+
+# RIGHT BOOKSHELF
+
+rect(268,-190,42,370,"#966c3c")
+rect(274,-190,30,370,"#c18d4c")
+rect(302,-190,5,370,"#80552f")
+
+for y in [-145,-65,15,95,165]:
+    rect(274,y,30,5,"#74502e")
+    rect(274,y+5,30,3,"#d0a06b")
+
+for shelf in range(0,4):
+    y = -135+shelf*80
+    for book in range(0,4):
+        x = 276+book*7
+        h = 25+(book%3)*9
+        rect(x,y,5,h,book_colors[(book+shelf+2)%6])
+        line(x+2,y+5,x+2,y+h-5,"#b39a75")
+
+# TELEVISION MOUNTING AREA
+
+rect(-137,-33,280,190,"#77766f")
+
+# Television outer frame
+rect(-135,-30,270,183,"#111214")
+rect(-130,-25,260,173,"#252528")
+
+# COMPLETELY BLACK TV SCREEN
+rect(-125,-20,250,163,"#000000")
+
+# TV bottom frame reflections
+
+line(-127,145,120,145,"#333b46",2)
+line(-125,-21,120,-21,"#48494a",2)
+
+# TV indicator light
+
+circ(-123,-26,2,"#e4e2d5")
+circ(116,-26,2,"#777c84")
+
+# TV bottom logo area
+
+rect(-20,-28,40,3,"#383a3c")
 
 # LEFT SPEAKER
-rect(-185,-5,35,140,"#101114")
-circle(-167,15,8,"#26282a")
-circle(-167,70,8,"#26282a")
+
+rect(-190,-5,38,140,"#151719")
+rect(-186,-1,30,132,"#0c0e10")
+
+circ(-171,105,10,"#303438")
+circ(-171,105,7,"#17191c")
+circ(-171,105,3,"#55595c")
+
+circ(-171,45,13,"#34383a")
+circ(-171,45,9,"#17191a")
+circ(-171,45,4,"#53575a")
+
+circ(-171,3,2,"#7d817f")
 
 # RIGHT SPEAKER
-rect(155,-5,35,125,"#101114")
-circle(172,15,8,"#252729")
-circle(172,70,8,"#252729")
+
+rect(150,-5,38,140,"#151719")
+rect(154,-1,30,132,"#0c0e10")
+
+circ(169,105,10,"#303438")
+circ(169,105,7,"#17191c")
+circ(169,105,3,"#55595c")
+
+circ(169,45,13,"#34383a")
+circ(169,45,9,"#17191a")
+circ(169,45,4,"#53575a")
+
+circ(169,3,2,"#7d817f")
+
+# SPEAKER CABLES
+
+line(-170,-5,-155,-65,"#242426",2)
+line(170,-5,185,-70,"#242426",2)
 
 # SOUNDBAR
-rect(-55,-85,125,35,"#303039")
-rect(-50,-81,115,27,"#42414b")
 
-# SOUND EQUIPMENT
-for x in [-150,150]:
-    rect(x,-100,12,15,"#171719")
+rect(-58,-91,130,39,"#202126")
+rect(-55,-88,124,32,"#33343a")
+rect(-50,-83,114,22,"#292b31")
 
-# TV CABINET
-rect(-175,-190,350,85,"#986b3d")
-rect(-170,-184,340,8,"#c18b50")
+for x in range(-45,65,8):
+    line(x,-77,x,-69,"#41434a")
 
-# CABINET DRAWERS
-rect(-165,-185,75,75,"#936338")
-rect(-85,-185,170,65,"#68472d")
-rect(90,-185,70,75,"#80562f")
+rect(-40,-98,8,7,"#242426")
+rect(55,-98,8,7,"#242426")
 
-# DRAWER HANDLES
-circle(-128,-145,5,"#29231d")
-circle(125,-145,5,"#29231d")
+# TV CABLES
 
-# CABINET STORAGE
-rect(-75,-180,150,48,"#17191c")
-rect(-70,-175,140,38,"#202329")
+line(-100,-30,-110,-65,"#252425",2)
+line(-110,-65,-95,-110,"#252425",2)
+line(100,-30,115,-70,"#252425",2)
+line(115,-70,100,-110,"#252425",2)
 
-# STORAGE OBJECTS
-for x in [-45,0,45]:
-    circle(x,-150,12,"#323b40")
-    circle(x,-150,7,"#4b5559")
+# WOODEN TV CABINET
 
-# CABINET TOP
-rect(-180,-112,360,12,"#bd8950")
-rect(-180,-105,360,5,"#80552e")
+rect(-195,-210,405,95,"#30271e")
+rect(-180,-205,380,92,"#986b3f")
+rect(-175,-200,370,8,"#c08a4e")
 
-# SMALL OBJECTS ON CABINET
-circle(-10,-99,5,"#e1b83e")
-circle(15,-99,5,"#d4a43d")
-circle(35,-99,5,"#a6d3e0")
+# Wood grain
 
-# DECORATIVE OBJECTS
-for x in [65,78,91]:
-    rect(x,-102,3,20,"#332b27")
-    circle(x+1,-78,5,"#d49d22")
+for y in [-125,-140,-160,-180]:
+    line(-170,y,190,y,"#80572f")
 
-# LEFT GYM EQUIPMENT
-rect(-445,-190,22,110,"#17191b")
-rect(-435,-100,70,8,"#343638")
+for x in [-150,-100,10,65,145]:
+    line(x,-198,x+8,-115,"#b07b43")
 
-# BARBELL
-rect(-455,-60,110,8,"#303237")
-rect(-415,-85,12,55,"#17191b")
-circle(-370,-55,38,"#17191b")
-circle(-370,-55,27,"#303236")
+# Left cabinet doors
 
-# GYM FRAME
-rect(-285,-190,12,130,"#26282b")
-rect(-270,-190,10,130,"#191b1d")
-polygon([
-    (-285,-60),(-265,-60),(-240,20),(-260,20)
-], "#303338")
+rect(-170,-205,82,75,"#936337")
+rect(-164,-198,70,62,"#a47643")
+rect(-160,-192,62,50,"#8d6038")
 
-# RED PUNCHING BAG
-rect(195,-190,65,120,"#a72c20")
-rect(200,-180,55,105,"#c83b2c")
-polygon([
-    (200,-70),(255,-70),(265,-90),(190,-90)
-], "#76231e")
+line(-155,-150,-105,-150,"#bd8a50")
+line(-155,-180,-105,-180,"#704a2c")
 
-# FLOOR
-rect(-450,-202,900,12,"#6d5843")
+# Right cabinet door
 
-# SMALL FLOOR DETAILS
-for x in range(-430,430,60):
-    rect(x,-201,35,2,"#887158")
+rect(105,-205,83,75,"#936337")
+rect(111,-198,70,62,"#a47643")
+rect(116,-192,60,50,"#8d6038")
 
-# UPDATE SCREEN
+line(120,-150,175,-150,"#bd8a50")
+line(120,-180,175,-180,"#704a2c")
+
+# Cabinet handles
+
+rect(-128,-165,5,15,"#292622")
+circ(-126,-151,4,"#28231e")
+line(-126,-165,-126,-176,"#3c342b")
+
+rect(140,-165,5,15,"#292622")
+circ(142,-151,4,"#28231e")
+line(142,-165,142,-176,"#3c342b")
+
+# Centre open storage
+
+rect(-80,-200,175,65,"#29231e")
+rect(-75,-195,165,55,"#17191d")
+
+rect(-75,-159,165,5,"#bd8b50")
+rect(-75,-163,165,3,"#75502e")
+
+# Storage objects and weights
+
+for x in [-55,-20,20,55,80]:
+    circ(x,-181,12,"#29343a")
+    circ(x,-181,7,"#455057")
+    circ(x,-181,3,"#252a2d")
+
+rect(-62,-190,30,8,"#394047")
+rect(-25,-190,34,8,"#4a5053")
+rect(30,-190,32,8,"#343a40")
+
+# Right open compartment
+
+rect(92,-200,90,60,"#1c1e21")
+rect(98,-195,78,48,"#101216")
+
+for x in [110,135,158]:
+    ellipse(x,-176,13,6,"#55595b")
+    ellipse(x,-174,9,3,"#96928a")
+
+# Lower cabinet sections
+
+rect(-170,-230,340,25,"#79522f")
+rect(-165,-225,330,18,"#9a6b3b")
+
+rect(-75,-225,75,18,"#382a20")
+rect(15,-225,75,18,"#382a20")
+
+# Cabinet feet
+
+rect(-165,-235,12,8,"#33251b")
+rect(160,-235,12,8,"#33251b")
+
+# OBJECTS ON TOP OF CABINET
+
+circ(-92,-104,3,"#d4b77a")
+circ(-72,-103,3,"#b5a38a")
+rect(-30,-106,18,3,"#302c27")
+
+# Blue model / toy object
+
+rect(8,-105,48,8,"#318db5")
+rect(13,-100,38,10,"#57b7d7")
+
+poly([
+    (8,-96),(18,-87),(43,-87),(55,-96)
+], "#318eb9")
+
+for x in range(15,50,10):
+    circ(x,-89,3,"#83d8e9")
+
+# Small coloured objects
+
+circ(-5,-100,3,"#e7b4a0")
+circ(5,-99,3,"#3ca9b0")
+circ(60,-100,3,"#d7a4b0")
+
+# Mini figures
+
+for x in [58,70,82]:
+    line(x,-100,x,-82,"#262321",2)
+    circ(x,-79,4,"#e1a92b")
+    line(x,-88,x-4,-94,"#e2a52e",2)
+    line(x,-88,x+4,-94,"#e2a52e",2)
+
+# RIGHT RED PUNCHING BAG
+
+poly([
+    (190,-195),(267,-195),(270,-78),
+    (260,-65),(195,-75)
+], "#4c2924")
+
+poly([
+    (198,-195),(263,-195),(267,-95),
+    (256,-75),(202,-75),(190,-100)
+], "#a32d24")
+
+poly([
+    (205,-190),(255,-190),(260,-100),
+    (250,-85),(205,-92)
+], "#c63c30")
+
+poly([
+    (205,-100),(218,-85),(220,-180),
+    (210,-185)
+], "#d44a3d")
+
+line(254,-100,256,-180,"#7d211c",3)
+
+ellipse(230,-85,29,8,"#8c2923")
+ellipse(230,-80,24,5,"#c94636")
+
+# Bag hanging straps
+
+line(205,-75,195,-50,"#272727",4)
+line(255,-75,265,-50,"#272727",4)
+
+# Bag seam details
+
+line(201,-120,258,-120,"#84251f",1)
+line(202,-165,260,-165,"#84251f",1)
+
+# GYM EQUIPMENT ON LEFT
+
+# Weight bench structure
+
+rect(-450,-175,130,8,"#222427")
+rect(-450,-165,90,12,"#303438")
+
+# Metal bar
+
+rect(-450,-72,150,7,"#55595b")
+line(-450,-68,-300,-68,"#a0a0a0",2)
+
+# Barbell plates
+
+circ(-335,-65,48,"#17191a")
+circ(-335,-65,38,"#272a2c")
+circ(-335,-65,25,"#151719")
+circ(-335,-65,10,"#55585a")
+circ(-335,-65,4,"#a4a5a4")
+
+# Plate markings
+
+circ(-335,-65,43,"#252728")
+circ(-335,-65,35,"#161819")
+
+# Plate handles
+
+rect(-350,-25,30,7,"#282a2b")
+rect(-350,-112,30,7,"#282a2b")
+
+# Barbell collar
+
+rect(-275,-74,12,15,"#303337")
+rect(-270,-71,4,9,"#9a9b98")
+
+# FLOOR / LOWER FOREGROUND
+
+rect(-450,-240,900,15,"#544536")
+
+for x in range(-440,440,50):
+    line(x,-238,x+35,-238,"#77634a",1)
+
+# SMALL SHADOW DETAILS
+
+rect(-320,-195,8,10,"#30271e")
+rect(270,-195,8,10,"#30271e")
+
+# Wall joints around television
+
+line(-130,150,-130,170,"#888171",1)
+line(135,150,135,170,"#888171",1)
+
+# Extra stone highlights
+
+for x in range(-440,440,90):
+    line(x,160,x+20,160,"#d0c4b1",1)
+
+# DRAWING COMPLETE
+
 screen.update()
 turtle.done()
