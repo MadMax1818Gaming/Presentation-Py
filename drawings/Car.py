@@ -1,292 +1,370 @@
-
-import turtle
 import math
+import turtle
 
 screen = turtle.Screen()
-screen.setup(1100, 750)
-screen.bgcolor("#171b22")
-screen.title("Koenigsegg Regera")
-screen.tracer(0)
+screen.setup(900, 900)
+screen.bgcolor("#090c12")
+screen.title("Koenigsegg Regera - Detailed Profile")
+screen.tracer(0, 0)
 
 t = turtle.Turtle()
 t.hideturtle()
 t.speed(0)
 
-def poly(points, fill, outline="#11151b", width=2):
-    t.penup()
-    t.goto(points[0])
-    t.pendown()
-    t.pensize(width)
-    t.pencolor(outline)
-    t.fillcolor(fill)
-    t.begin_fill()
-    for p in points[1:]:
-        t.goto(p)
-    t.goto(points[0])
-    t.end_fill()
-    t.penup()
 
-def line(x1, y1, x2, y2, shade, width=2):
-    t.penup()
-    t.goto(x1, y1)
-    t.pendown()
-    t.pensize(width)
-    t.pencolor(shade)
-    t.goto(x2, y2)
-    t.penup()
+def draw_poly(points, fill_col, line_col="", line_w=1):
+  t.penup()
+  if line_col:
+    t.pencolor(line_col)
+    t.pensize(line_w)
+  else:
+    t.pencolor(fill_col)
+    t.pensize(1)
+  t.fillcolor(fill_col)
+  t.goto(points[0][0], points[0][1])
+  t.pendown()
+  t.begin_fill()
+  for px, py in points[1:]:
+    t.goto(px, py)
+  t.goto(points[0][0], points[0][1])
+  t.end_fill()
+  t.penup()
 
-def ellipse(x, y, rx, ry, shade, outline=None):
-    t.penup()
-    t.goto(x + rx, y)
-    t.pendown()
-    t.pensize(2)
-    t.pencolor(outline if outline else shade)
-    t.fillcolor(shade)
-    t.begin_fill()
-    for i in range(73):
-        a = math.radians(i * 5)
-        t.goto(x + rx * math.cos(a), y + ry * math.sin(a))
-    t.end_fill()
-    t.penup()
 
-def circle_ring(x, y, r, shade, width=2):
-    t.penup()
-    t.goto(x, y-r)
-    t.pendown()
-    t.pensize(width)
-    t.pencolor(shade)
-    t.circle(r)
-    t.penup()
+def draw_circle_centered(cx, cy, r, fill_col, line_col="", line_w=1):
+  t.penup()
+  t.goto(cx, cy - r)
+  t.setheading(0)
+  if line_col:
+    t.pencolor(line_col)
+    t.pensize(line_w)
+  else:
+    t.pencolor(fill_col)
+    t.pensize(1)
+  t.fillcolor(fill_col)
+  t.pendown()
+  t.begin_fill()
+  t.circle(r)
+  t.end_fill()
+  t.penup()
 
-# Ground shadow
-ellipse(0, -165, 405, 35, "#0c1016")
 
-# Rear wing
-poly([(-340,-38),(-275,-28),(-270,-18),(-340,-23)], "#202933")
-poly([(-325,-30),(-315,15),(-302,15),(-300,-30)], "#303c48")
-poly([(-220,-34),(-210,12),(-197,12),(-195,-34)], "#303c48")
-poly([(-365,12),(-310,24),(-260,24),(-215,15),
-      (-220,4),(-320,5)], "#111820")
-line(-357,13,-225,15,"#657687",2)
+def draw_arc_ring(cx, cy, r, start_deg, end_deg, col, line_w=2):
+  t.penup()
+  t.pencolor(col)
+  t.pensize(line_w)
+  steps = 36
+  for i in range(steps + 1):
+    ang = math.radians(start_deg + (end_deg - start_deg) * (i / steps))
+    px = cx + r * math.cos(ang)
+    py = cy + r * math.sin(ang)
+    if i == 0:
+      t.goto(px, py)
+      t.pendown()
+    else:
+      t.goto(px, py)
+  t.penup()
 
-# Rear diffuser
-poly([(-375,-92),(-280,-120),(-220,-126),
-      (-200,-108),(-240,-84),(-350,-72)],"#111820")
 
-for i in range(6):
-    x = -345+i*22
-    poly([(x,-93),(x+8,-116),(x+13,-116),(x+12,-90)], "#36434e")
+def draw_line(points, col, line_w=2):
+  t.penup()
+  t.pencolor(col)
+  t.pensize(line_w)
+  t.goto(points[0][0], points[0][1])
+  t.pendown()
+  for px, py in points[1:]:
+    t.goto(px, py)
+  t.penup()
 
-# Main lower body
-poly([(-400,-75),(-390,-105),(-340,-126),
-      (-250,-143),(-80,-150),(110,-143),
-      (265,-126),(345,-101),(395,-65),
-      (410,-27),(370,7),(290,22),(185,38),
-      (-155,39),(-270,23),(-360,5),(-405,-24)],
-     "#b51f32")
 
-# Main red body panels
-poly([(-398,-52),(-375,-76),(-320,-91),
-      (-250,-100),(-110,-105),(70,-103),
-      (225,-88),(335,-65),(390,-42),
-      (370,-10),(300,10),(175,22),
-      (-150,22),(-270,8),(-360,-10)],
-     "#df3045")
+def eval_bezier(p0, p1, p2, p3, steps):
+  pts = []
+  for i in range(steps + 1):
+    u = i / steps
+    v = 1.0 - u
+    x = (
+        (v * v * v) * p0[0]
+        + 3 * (v * v) * u * p1[0]
+        + 3 * v * (u * u) * p2[0]
+        + (u * u * u) * p3[0]
+    )
+    y = (
+        (v * v * v) * p0[1]
+        + 3 * (v * v) * u * p1[1]
+        + 3 * v * (u * u) * p2[1]
+        + (u * u * u) * p3[1]
+    )
+    pts.append((x, y))
+  return pts
 
-# Upper body
-poly([(-365,-12),(-310,25),(-225,61),
-      (-125,89),(20,103),(145,88),
-      (235,55),(320,15),(385,-22),
-      (345,-42),(250,-55),(100,-61),
-      (-100,-59),(-260,-45)],"#c92439")
 
-# Front nose
-poly([(385,-22),(420,-37),(432,-58),
-      (402,-76),(350,-69),(315,-49),(345,-25)],
-     "#e33a4b")
+# Showroom studio backdrop & floor reflection gradient
+draw_poly([(-450, 450), (450, 450), (450, -108), (-450, -108)], "#0b0f17")
+draw_poly([(-450, -108), (450, -108), (450, -450), (-450, -450)], "#111622")
+draw_poly([(-450, -108), (450, -108), (450, -165), (-450, -165)], "#161d2c")
+draw_line([(-450, -108), (450, -108)], "#263147", 2)
 
-# Front splitter
-poly([(355,-81),(408,-72),(433,-60),
-      (427,-80),(385,-91),(340,-91)],"#141c25")
-line(365,-84,425,-72,"#667784",2)
+# Overhead studio softbox light bar
+draw_poly([(-310, 295), (310, 295), (285, 282), (-285, 282)], "#1e293b")
+draw_line([(-280, 286), (280, 286)], "#94a3b8", 3)
 
-# Rear body highlight
-poly([(-390,-47),(-366,-66),(-318,-83),
-      (-290,-78),(-325,-55)],"#ed5360")
+# Soft multi-layer ground shadow under the car
+draw_poly([(-412, -108), (412, -108), (392, -124), (-392, -124)], "#07090e")
+draw_poly([(-385, -108), (385, -108), (368, -118), (-368, -118)], "#030407")
 
-# Side lower carbon panel
-poly([(-290,-91),(-180,-112),(70,-116),
-      (230,-98),(305,-78),(265,-68),
-      (90,-83),(-110,-83)],"#222d38")
-line(-255,-101,220,-100,"#5c6975",2)
+# Top-mounted active rear wing (swan-neck carbon pylons & airfoil)
+draw_poly([(296, 16), (314, 16), (336, 78), (322, 78)], "#141923", "#475569", 1)
+draw_poly(
+    [(280, 84), (384, 94), (394, 83), (368, 72), (282, 73)],
+    "#0e131c",
+    "#64748b",
+    1,
+)
+draw_line([(282, 85), (384, 95)], "#cbd5e1", 2)
 
-# Wheel arch body
-poly([(-335,-80),(-323,-25),(-290,13),
-      (-240,32),(-190,23),(-154,-17),
-      (-145,-72),(-180,-104),(-265,-110)],"#d72a40")
+# Smooth sculpted roofline & hood curves using cubic Bezier points
+front_nose = eval_bezier((-402, -62), (-404, -38), (-378, -24), (-328, -14), 14)
+hood_curve = eval_bezier((-328, -14), (-268, -3), (-212, 5), (-168, 12), 14)
+windshield_roof = eval_bezier((-168, 12), (-112, 66), (-45, 86), (35, 84), 18)
+rear_deck = eval_bezier((35, 84), (118, 76), (185, 42), (352, 20), 18)
+rear_fascia = eval_bezier((352, 20), (382, 12), (395, -24), (394, -68), 12)
 
-poly([(115,-86),(122,-28),(160,15),
-      (212,28),(263,10),(290,-30),
-      (296,-72),(265,-105),(175,-109)],"#d72a40")
+# Rear wheel arch curve (cx=248, cy=-60, r=62)
+rear_arch = []
+for i in range(17):
+  ang = math.radians(15 + 150 * (i / 16))
+  rear_arch.append((248 + 62 * math.cos(ang), -60 + 62 * math.sin(ang)))
 
-# Wheels
-def wheel(x, y, r):
-    ellipse(x,y+2,r+5,r+5,"#080b10")
-    ellipse(x,y,r,r,"#151a20")
-    ellipse(x,y,r-5,r-5,"#05070a")
+# Front wheel arch curve (cx=-248, cy=-60, r=62)
+front_arch = []
+for i in range(17):
+  ang = math.radians(15 + 150 * (i / 16))
+  front_arch.append((-248 + 62 * math.cos(ang), -60 + 62 * math.sin(ang)))
 
-    circle_ring(x,y,r-7,"#707b83",3)
-    circle_ring(x,y,r-12,"#343f49",2)
+# Complete main body shell polygon
+main_body = (
+    front_nose
+    + hood_curve[1:]
+    + windshield_roof[1:]
+    + rear_deck[1:]
+    + rear_fascia[1:]
+    + [(372, -84), (308, -84)]
+    + rear_arch
+    + [(188, -84), (-188, -84)]
+    + front_arch
+    + [(-308, -84), (-385, -84)]
+)
+draw_poly(main_body, "#a61425", "#e11d48", 2)
 
-    for i in range(10):
-        a = math.radians(i*36)
-        x1 = x+8*math.cos(a)
-        y1 = y+8*math.sin(a)
-        x2 = x+(r-14)*math.cos(a)
-        y2 = y+(r-14)*math.sin(a)
-        line(x1,y1,x2,y2,"#a9b2b9",3)
+# Mid-body metallic Candy Apple Red tonal layer
+mid_body_top = (
+    eval_bezier((-392, -46), (-352, -24), (-265, -8), (-168, 10), 16)
+    + eval_bezier((-168, 10), (-95, 58), (-25, 78), (55, 76), 16)
+    + eval_bezier((55, 76), (145, 62), (225, 34), (350, 17), 16)
+)
+mid_body_bottom = [
+    (382, -55),
+    (308, -55),
+    (295, -14),
+    (248, 2),
+    (201, -14),
+    (186, -55),
+    (-186, -55),
+    (-201, -14),
+    (-248, 2),
+    (-295, -14),
+    (-308, -55),
+    (-390, -55),
+]
+draw_poly(mid_body_top + mid_body_bottom, "#cf1b30")
 
-    ellipse(x,y,11,11,"#89949d")
-    ellipse(x,y,6,6,"#303942")
+# Upper shoulder specular reflection band (simulates curved clearcoat)
+highlight_band = (
+    eval_bezier((-365, -26), (-290, -10), (-215, 2), (-165, 11), 14)
+    + eval_bezier((-165, 11), (-102, 58), (-35, 79), (48, 78), 14)
+    + eval_bezier((48, 78), (138, 66), (222, 36), (344, 18), 14)
+    + eval_bezier((344, 14), (220, 29), (136, 56), (48, 68), 14)
+    + eval_bezier((48, 68), (-35, 69), (-100, 49), (-162, 7), 14)
+    + eval_bezier((-162, 7), (-212, -2), (-288, -14), (-362, -30), 14)
+)
+draw_poly(highlight_band, "#e8354a")
 
-    for i in range(5):
-        a = math.radians(i*72)
-        ellipse(x+5*math.cos(a),y+5*math.sin(a),
-                1.8,1.8,"#171b20")
+# Crisp studio horizon rim highlight along top silhouette
+rim_highlight = (
+    eval_bezier((-375, -25), (-295, -9), (-218, 4), (-166, 12), 14)
+    + eval_bezier((-166, 12), (-108, 66), (-42, 85), (36, 83), 16)
+    + eval_bezier((36, 83), (120, 75), (188, 42), (348, 20), 16)
+)
+draw_line(rim_highlight, "#fda4af", 2)
 
-    circle_ring(x,y,r-2,"#c3cbd0",1)
-    circle_ring(x,y,r-18,"#59636b",2)
+# Exposed central carbon-fiber hood & roof stripe
+draw_poly(
+    [(-368, -32), (-265, -10), (-175, 8), (-195, 3), (-280, -15), (-378, -36)],
+    "#141923",
+    "#334155",
+    1,
+)
 
-    for i in range(12):
-        a = math.radians(i*30)
-        ellipse(x+(r-24)*math.cos(a),
-                y+(r-24)*math.sin(a),1.5,1.5,"#d0d2d2")
+# Wrap-around fighter-jet canopy & dark tinted side glass
+canopy_glass = (
+    eval_bezier((-165, 11), (-108, 63), (-42, 80), (35, 78), 16)
+    + eval_bezier((35, 78), (95, 74), (132, 52), (146, 38), 12)
+    + [(108, 15), (-12, 11), (-142, 7)]
+)
+draw_poly(canopy_glass, "#0a0e14", "#64748b", 2)
 
-wheel(-245,-102,48)
-wheel(215,-102,48)
+# Interior cockpit detail visible through glass (carbon bucket seat & headrest)
+draw_poly(
+    [(-22, 13), (-8, 52), (10, 54), (16, 14)],
+    "#1e2533",
+    "#334155",
+    1,
+)
+draw_poly([(-4, 52), (8, 53), (10, 62), (-2, 61)], "#991b1b")
 
-circle_ring(-245,-102,56,"#8b1a2a",3)
-circle_ring(215,-102,56,"#8b1a2a",3)
+# Curved glass reflections
+draw_poly(
+    [(-142, 13), (-96, 54), (-64, 68), (-106, 15)],
+    "#1e3a5f",
+)
+draw_poly(
+    [(-124, 14), (-86, 52), (-72, 58), (-108, 15)],
+    "#7dd3fc",
+)
+draw_poly(
+    [(-48, 14), (-22, 66), (-8, 68), (-32, 14)],
+    "#38bdf8",
+)
 
-# Cockpit roof and glass
-poly([(-285,22),(-230,78),(-155,112),
-      (-35,132),(70,126),(158,91),
-      (215,45),(155,38),(40,48),(-115,48)],
-     "#151d27")
+# Roof air intake scoop & carbon B-pillar fin
+draw_poly(
+    [(32, 78), (86, 74), (138, 44), (106, 36), (62, 62)],
+    "#121721",
+    "#475569",
+    1,
+)
+draw_line([(36, 77), (86, 73), (135, 44)], "#94a3b8", 1)
 
-# Windshield
-poly([(-225,67),(-151,105),(-35,119),
-      (-10,57),(-145,48)],"#263c50")
+# Sculpted door panel shut-line & deep aerodynamic air channel
+door_recess = (
+    eval_bezier((-92, 6), (-25, 7), (45, 9), (125, 16), 14)
+    + [(162, -26), (126, -56), (-78, -56), (-108, -24)]
+)
+draw_poly(door_recess, "#7f0f1d", "#f43f5e", 1)
 
-# Passenger side window
-poly([(-2,117),(65,115),(145,83),
-      (190,48),(12,52)],"#192c3e")
+# Lower door specular sweep
+draw_poly(
+    [(-85, -36), (118, -36), (132, -48), (-76, -48)],
+    "#b91c2e",
+)
 
-# Window reflections
-poly([(-205,68),(-145,97),(-95,103),
-      (-65,59),(-142,59)],"#38566d")
+# Carbon-fiber side intake vent with dual aero splitters
+draw_poly(
+    [(76, 8), (144, 21), (166, -24), (108, -32)],
+    "#090c12",
+    "#475569",
+    2,
+)
+draw_line([(92, -3), (150, 7)], "#64748b", 2)
+draw_line([(98, -14), (156, -6)], "#64748b", 2)
 
-poly([(20,105),(65,108),(130,80),
-      (100,82),(45,95)],"#49657b")
+# Door shut-line & flush handle
+draw_line([(-105, 8), (-118, -24), (-92, -68)], "#4c0519", 2)
+draw_line([(56, 8), (64, -26), (48, -68)], "#4c0519", 2)
+draw_poly([(24, -4), (46, -2), (44, -8), (22, -9)], "#1e293b", "#94a3b8", 1)
 
-line(-10,54,-35,118,"#798b98",2)
-line(-225,67,-145,48,"#718492",2)
+# Aerodynamic carbon side mirror on twin-stalk mount
+draw_line([(-96, 10), (-110, 24)], "#0f172a", 3)
+draw_poly(
+    [(-124, 23), (-96, 23), (-98, 33), (-121, 31)],
+    "#cf1b30",
+    "#fda4af",
+    1,
+)
 
-# Roof highlights
-line(-150,108,-35,130,"#ec5964",3)
-line(-30,132,65,126,"#f36b75",2)
+# Full-length exposed carbon-fiber lower aero skirt, front splitter & rear diffuser
+draw_poly(
+    [
+        (-418, -86),
+        (-312, -86),
+        (-312, -95),
+        (-412, -95),
+    ],
+    "#0f131c",
+    "#475569",
+    1,
+)
+# Front carbon dive-plane canard
+draw_poly(
+    [(-392, -62), (-354, -68), (-358, -75), (-395, -70)],
+    "#141923",
+    "#64748b",
+    1,
+)
+# Side carbon rocker panel
+draw_poly(
+    [(-184, -76), (184, -76), (180, -90), (-180, -90)],
+    "#0f131c",
+    "#334155",
+    1,
+)
+# Gold/amber Regera livery accent pinstripe along carbon skirt
+draw_line([(-414, -86), (-314, -86)], "#f59e0b", 2)
+draw_line([(-182, -76), (182, -76)], "#f59e0b", 2)
+draw_line([(312, -85), (398, -85)], "#f59e0b", 2)
 
-# Door outline
-line(-90,45,-65,-67,"#851a2a",2)
-line(-65,-67,95,-70,"#f06b74",2)
-line(95,-70,120,38,"#861827",2)
+# Rear carbon diffuser & vertical aero strakes
+draw_poly(
+    [(308, -74), (396, -74), (406, -94), (314, -98)],
+    "#0c1017",
+    "#475569",
+    1,
+)
+for fin_x in:
+  draw_line([(fin_x, -84), (fin_x + 7, -104)], "#64748b", 3)
 
-# Door handle
-line(15,-42,48,-40,"#f4b7b9",3)
-ellipse(18,-42,3,2,"#ffb6ba")
+# Center-exit titanium/Akrapovic exhaust outlet
+draw_poly(
+    [(388, -74), (404, -74), (406, -84), (388, -84)],
+    "#334155",
+    "#cbd5e1",
+    1,
+)
 
-# Side air intake
-poly([(75,-65),(110,-42),(166,-40),
-      (195,-57),(160,-76),(105,-79)],"#101821")
+# Signature Koenigsegg constellation LED headlight cluster
+draw_poly(
+    [(-376, -34), (-304, -18), (-316, -36), (-380, -45)],
+    "#090d14",
+    "#94a3b8",
+    1,
+)
+draw_line([(-374, -39), (-314, -25)], "#38bdf8", 3)
+for lx, ly in [(-324, -27), (-337, -30), (-350, -33), (-363, -36)]:
+  draw_circle_centered(lx, ly, 2, "#f8fafc")
 
-poly([(91,-64),(115,-49),(161,-49),
-      (177,-58),(155,-68),(113,-70)],"#344452")
+# Sleek LED taillight blade
+draw_poly(
+    [(356, 15), (388, 1), (384, -12), (348, 2)],
+    "#991b1b",
+    "#fca5a5",
+    1,
+)
+draw_line([(358, 8), (384, -4)], "#fef08a", 2)
 
-for i in range(4):
-    line(115+i*13,-51,122+i*13,-68,"#73818c",2)
+# Front fender vents & Koenigsegg shield badge
+draw_line([(-296, -16), (-286, -24)], "#090c12", 2)
+draw_line([(-288, -14), (-278, -22)], "#090c12", 2)
+draw_poly(
+    [(-338, -20), (-330, -18), (-331, -25), (-337, -26)],
+    "#f59e0b",
+    "#fef08a",
+    1,
+)
 
-# Front headlights
-poly([(365,-18),(407,-30),(419,-45),
-      (391,-48),(358,-35)],"#f0e9dc")
-line(365,-27,410,-39,"#fff6df",3)
-line(367,-34,402,-44,"#9cc8d7",2)
 
-# Rear lights
-poly([(-385,-39),(-357,-31),(-345,-43),
-      (-367,-57),(-392,-53)],"#681321")
-line(-385,-43,-354,-40,"#ff6470",4)
-
-# Front grille
-poly([(370,-59),(414,-58),(421,-69),
-      (380,-75),(358,-70)],"#11151b")
-
-for i in range(5):
-    line(374+i*8,-61,378+i*8,-70,"#68727c",1)
-
-# Side mirror
-poly([(158,46),(180,62),(204,57),
-      (197,43),(176,39)],"#b92336")
-ellipse(188,51,11,5,"#dd5260")
-
-# Rear exhaust
-ellipse(-354,-78,12,6,"#10151b")
-ellipse(-354,-78,7,3,"#89949c")
-
-# Body reflections
-line(-345,-13,-250,14,"#fa6b75",2)
-line(-250,14,-150,40,"#f56c77",2)
-line(180,32,275,5,"#f16a75",2)
-line(280,4,352,-25,"#f16a75",2)
-
-# Carbon fibre hood detail
-poly([(265,-23),(333,-44),(350,-54),
-      (320,-57),(275,-44)],"#992033")
-line(285,-34,334,-49,"#ec6470",2)
-line(360,-30,400,-43,"#a61c30",1)
-
-# Front air vents
-for i in range(5):
-    line(340+i*8,-53,344+i*8,-63,"#4d1b25",1)
-
-# Rear engine cover details
-poly([(-250,26),(-195,52),(-135,67),
-      (-105,59),(-165,28)],"#a31e31")
-line(-220,31,-160,56,"#ef6570",2)
-
-# Side badge replaced with small decorative emblem
-ellipse(-110,-26,5,3,"#e9d2a8")
-ellipse(-110,-26,2,1,"#7e1b2c")
-
-# Body panel lines
-line(-305,-55,-180,-67,"#8f1c2d",1)
-line(120,-12,260,-32,"#8d1b2d",1)
-line(230,10,305,-13,"#f76a75",1)
-
-# Front lower details
-ellipse(405,-60,4,3,"#d8e3e6")
-ellipse(388,-67,3,2,"#ffcfaa")
-
-# Wheel highlights
-line(-280,-102,-265,-105,"#c2cbd0",2)
-line(180,-102,195,-105,"#c2cbd0",2)
-
-# Floor reflection
-line(-360,-174,360,-174,"#303943",1)
-
-# Decorative title lines instead of text
-line(-145,224,145,224,"#e3e8ed",3)
-line(-100,214,100,214,"#8d9ba9",1)
-ellipse(0,219,4,4,"#e3e8ed")
-
-screen.update()
-turtle.done()
+def draw_aircore_wheel(cx, cy, is_front):
+  # Deep wheel well shadow
+  draw_circle_centered(cx, cy, 61, "#05070a")
+  # Michelin Pilot Sport 4S tire sidewall & tread shoulder
+  draw_circle_centered(cx, cy, 55, "#12161f", "#273042", 2)
+  draw_arc_ring(cx, cy, 51, 35, 145, "#334155", 2)
