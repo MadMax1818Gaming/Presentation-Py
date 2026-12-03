@@ -368,3 +368,64 @@ def draw_aircore_wheel(cx, cy, is_front):
   # Michelin Pilot Sport 4S tire sidewall & tread shoulder
   draw_circle_centered(cx, cy, 55, "#12161f", "#273042", 2)
   draw_arc_ring(cx, cy, 51, 35, 145, "#334155", 2)
+  draw_circle_centered(cx, cy, 42, "#0b0e14", "#475569", 1)
+
+  # Carbon-fiber wheel barrel rim
+  draw_circle_centered(cx, cy, 38, "#161d29", "#94a3b8", 2)
+
+  # Ventilated carbon-ceramic brake rotor & cooling holes
+  draw_circle_centered(cx, cy, 30, "#475569", "#64748b", 1)
+  draw_circle_centered(cx, cy, 23, "#334155")
+  for d_ang in range(0, 360, 30):
+    rad = math.radians(d_ang)
+    hx = cx + 26 * math.cos(rad)
+    hy = cy + 26 * math.sin(rad)
+    draw_circle_centered(hx, hy, 1, "#0f172a")
+
+  # Gold/Amber Koenigsegg 6-piston brake caliper
+  if is_front:
+    caliper_pts = [
+        (cx + 12, cy + 24),
+        (cx + 26, cy + 10),
+        (cx + 18, cy + 2),
+        (cx + 6, cy + 16),
+    ]
+  else:
+    caliper_pts = [
+        (cx - 26, cy + 10),
+        (cx - 12, cy + 24),
+        (cx - 6, cy + 16),
+        (cx - 18, cy + 2),
+    ]
+  draw_poly(caliper_pts, "#d97706", "#fde68a", 1)
+
+  # Hollow 5-spoke Aircore carbon wheel spokes with metallic edge highlights
+  for i in range(5):
+    base_deg = i * 72 + 18
+    ang_c = math.radians(base_deg)
+    ang_l = math.radians(base_deg - 11)
+    ang_r = math.radians(base_deg + 11)
+    p1 = (cx + 10 * math.cos(ang_l), cy + 10 * math.sin(ang_l))
+    p2 = (cx + 36 * math.cos(ang_c - 0.09), cy + 36 * math.sin(ang_c - 0.09))
+    p3 = (cx + 36 * math.cos(ang_c + 0.09), cy + 36 * math.sin(ang_c + 0.09))
+    p4 = (cx + 10 * math.cos(ang_r), cy + 10 * math.sin(ang_r))
+    draw_poly([p1, p2, p3, p4], "#0f141d", "#94a3b8", 1)
+
+    # Inner spoke cutout detail
+    ip1 = (cx + 15 * math.cos(ang_c - 0.04), cy + 15 * math.sin(ang_c - 0.04))
+    ip2 = (cx + 31 * math.cos(ang_c - 0.03), cy + 31 * math.sin(ang_c - 0.03))
+    ip3 = (cx + 31 * math.cos(ang_c + 0.03), cy + 31 * math.sin(ang_c + 0.03))
+    ip4 = (cx + 15 * math.cos(ang_c + 0.04), cy + 15 * math.sin(ang_c + 0.04))
+    draw_poly([ip1, ip2, ip3, ip4], "#334155")
+
+  # Center-lock wheel hub & gold Koenigsegg emblem
+  draw_circle_centered(cx, cy, 10, "#1e293b", "#cbd5e1", 2)
+  draw_circle_centered(cx, cy, 5, "#f59e0b", "#fef08a", 1)
+
+
+# Draw front and rear wheels
+draw_aircore_wheel(-248, -60, True)
+draw_aircore_wheel(248, -60, False)
+
+screen.update()
+turtle.done()
